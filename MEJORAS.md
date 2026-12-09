@@ -28,6 +28,8 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 - [x] **H3 · CI en GitHub Actions**: shellcheck + pruebas + validador sobre `SKILL.md` (el repo se audita a sí mismo).
 - [x] **H4 · Hook de pre-commit opcional** que corre el validador sobre los archivos en staging.
 
+- [ ] **H5 · `arreglar` sin Claude.** El CLI solo audita. Hay arreglos mecánicos seguros que no necesitan criterio: migrar `VIBE` → `EVO` con su línea fechada en `CAMBIOS`, quitar el `ninguno` que quedó junto a una fecha, completar `EFECTIVIDAD: sin medir` / `CAMBIOS: ninguno` cuando faltan al final. Debe mostrar el diff y escribir solo con confirmación explícita (el mismo gate que `arreglar` en `SKILL.md` §11).
+
 ## Experiencia de uso
 
 - [x] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
