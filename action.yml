@@ -7,7 +7,7 @@ branding:
 
 inputs:
   rutas:
-    description: Archivos o carpetas a revisar, separados por espacios.
+    description: Archivos o carpetas a revisar, separados por espacios. Admite comodines (prompts/*.md, **/SKILL.md).
     required: false
     default: "."
   estricto:
@@ -15,7 +15,7 @@ inputs:
     required: false
     default: "false"
   secciones:
-    description: Archivos Markdown (separados por espacios) donde exigir una EVO por sección ##, p. ej. "SKILL.md".
+    description: 'Archivos Markdown (separados por espacios) donde exigir una EVO por sección ##, p. ej. "SKILL.md".'
     required: false
     default: ""
 
@@ -30,16 +30,5 @@ runs:
         EVO_ESTRICTO: ${{ inputs.estricto }}
         EVO_SECCIONES: ${{ inputs.secciones }}
         EVO_LINT: ${{ github.action_path }}/tools/evo_lint.py
-      run: |
-        python=python3
-        "$python" -c 'import sys' >/dev/null 2>&1 || python=python
-        args=(--formato github)
-        [ "$EVO_ESTRICTO" = "true" ] && args+=(--estricto)
-        read -r -a rutas <<< "$EVO_RUTAS"
-        status=0
-        "$python" "$EVO_LINT" "${args[@]}" "${rutas[@]}" || status=1
-        if [ -n "$EVO_SECCIONES" ]; then
-          read -r -a secciones <<< "$EVO_SECCIONES"
-          "$python" "$EVO_LINT" "${args[@]}" --secciones "${secciones[@]}" || status=1
-        fi
-        exit "$status"
+        EVO_ACCION: ${{ github.action_path }}/tools/accion.sh
+      run: bash "$EVO_ACCION"

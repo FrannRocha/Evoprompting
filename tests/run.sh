@@ -9,6 +9,8 @@ bash tests/test_install.sh || status=1
 echo
 bash tests/test_hook.sh || status=1
 echo
+bash tests/test_accion.sh || status=1
+echo
 echo "evo_lint.py"
 PY=python3
 "$PY" -c 'import sys' >/dev/null 2>&1 || PY=python

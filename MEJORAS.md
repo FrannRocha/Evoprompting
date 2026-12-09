@@ -40,6 +40,8 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 - [x] **H9 · El validador recorre carpetas generadas** (`.tox`, `.mypy_cache`, `.next`…): miles de archivos ajenos que vuelven lento `evo_lint.py .` y la Action.
 
+- [x] **H10 · La Action solo se probaba en el caso feliz.** Con `rutas: "prompts/*.md"` fallaba (no expandía comodines), la descripción de `secciones` se cortaba en `##` y nunca corría en macOS ni Windows.
+
 ## Experiencia de uso
 
 - [x] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
@@ -100,3 +102,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | U5 | `statusline.sh` decodifica `\"` y `\\` del JSON y cae a `cwd`; 5 pruebas (3 fallaban con la versión anterior). |
 | 2026-12-09 | V2 | CHANGELOG cerrado como `[2.4.0] — 2026-12-09` con Rationale y conteo de pruebas; resumen plegable en inglés en el README. |
 | 2026-12-09 | H9 | `SKIP_DIRS` con las carpetas de caché y build más comunes; prueba que confirma que `.claude/` sí se revisa. |
+| 2026-12-09 | H10 | `tools/accion.sh` (comodines, `**`, códigos 0/1/2) + 14 pruebas; descripción de `secciones` entre comillas; la Action corre en la matriz de 3 sistemas. |

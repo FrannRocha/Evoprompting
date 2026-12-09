@@ -146,7 +146,7 @@ repos:
       - uses: actions/checkout@v4
       - uses: FrannRocha/Evoprompting@main  # mejor: fija un commit o una versión
         with:
-          rutas: "."              # archivos o carpetas, separados por espacios
+          rutas: "."              # archivos o carpetas separados por espacios; admite prompts/*.md
           estricto: "false"       # "true": los avisos también fallan
           secciones: ""           # p. ej. "SKILL.md": exige una EVO por sección ##
 ```
@@ -292,7 +292,7 @@ R: Una línea todavía es un bloque. Comenta debajo. Si es *muy* chica, quizá u
 Todo corre con bash y Python 3, sin instalar nada:
 
 ```bash
-bash tests/run.sh                                # pruebas de statusline.sh, install.sh y evo_lint.py
+bash tests/run.sh                                # pruebas de la barra, el instalador, el hook, la Action y los scripts de Python
 python3 tools/evo_lint.py --estricto .           # el repo se audita a sí mismo
 python3 tools/evo_lint.py --secciones SKILL.md   # cada sección de la skill lleva su EVO
 ```

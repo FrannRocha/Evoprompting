@@ -4,7 +4,11 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ## [Unreleased]
 
+### Fixed
+- **La Action no expandía comodines**: `rutas: "prompts/*.md"` llegaba literal a `evo_lint.py` y fallaba con "no existe". Ahora se expanden (`**` también, con bash 4+). La descripción de la entrada `secciones` se cortaba en `##` (YAML lo leía como comentario).
+
 ### Changed
+- **La lógica de la Action vive en `tools/accion.sh`**: se puede probar (14 pruebas en `tests/test_accion.sh`) y pasa por shellcheck. La CI corre la Action también en macOS y Windows.
 - **`evo_lint.py` salta más carpetas generadas** al revisar una carpeta: `.tox`, `.nox`, `.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `.next`, `.nuxt`, `.cache`, `.hg` y `.svn`, además de `.git`, `node_modules`, `venv`, `dist` y `build`. Las demás carpetas ocultas (`.claude`, `.github`) se siguen revisando.
 
 ## [2.4.0] — 2026-12-09

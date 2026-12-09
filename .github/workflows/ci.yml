@@ -23,6 +23,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Pruebas
         run: bash tests/run.sh
+      # La Action en los 3 sistemas, con comodines (en Windows, github.action_path es C:\…).
+      - name: Action del repo con comodines
+        uses: ./
+        with:
+          rutas: "*.md tools/*.py"
+          estricto: "true"
 
   validacion:
     name: Validador EVO y shellcheck
@@ -36,4 +42,4 @@ jobs:
           estricto: "true"
           secciones: SKILL.md
       - name: shellcheck
-        run: shellcheck -x install.sh statusline.sh hooks/pre-commit tests/*.sh
+        run: shellcheck -x install.sh statusline.sh hooks/pre-commit tools/accion.sh tests/*.sh
