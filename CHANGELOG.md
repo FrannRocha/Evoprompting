@@ -11,6 +11,7 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 - **`statusline.sh` con rutas de Windows**: el nombre de la carpeta se corta también por `\`, así que `C:\Users\fran\proj` muestra `proj` y no la ruta completa. La salida ya no interpreta secuencias `\` del nombre de la carpeta.
 - **`install.sh` edita `settings.json` sin riesgo**: guarda un respaldo (`settings.json.evoprompting.bak`) antes de tocarlo y escribe de forma atómica. Si el archivo no es JSON válido, ya no aborta con un traceback de Python: explica el problema, no lo modifica y muestra qué agregar a mano. Un `settings.json` vacío se trata como nuevo.
 - **Documentación**: typo "evoprompteé" → "evopromptee" en el README; el Ejemplo 3 de `example.md` importa `re`; el Ejemplo 10 ya no escribe `CAMBIOS: ninguno → 2026-07-02 → …` (al primer cambio, `ninguno` se reemplaza por la línea fechada — lo detectó `evo_lint.py`).
+- **`SKILL.md` §6.1: `evo-score` solo en Claude Code.** La skill pedía escribir `~/.claude/evo-score` en cualquier entorno; en claude.ai u otras herramientas no existe ni hay barra, así que ahora ese paso se omite y basta la línea en el chat.
 
 ### Added
 - **`.gitattributes`** que fija fin de línea LF: al clonar en Windows con `core.autocrlf=true`, los `.sh` ya no quedan en CRLF (bash fallaba con `$'\r': command not found`).

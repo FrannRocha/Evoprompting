@@ -36,7 +36,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 ## Encontradas en la segunda pasada
 
-- [ ] **S1 · La skill ordena escribir `~/.claude/evo-score` en cualquier entorno.** En claude.ai o en otra herramienta no hay `~/.claude` ni barra: la instrucción gasta una llamada a herramientas o falla. Debe aplicar solo cuando hay sistema de archivos local (Claude Code).
+- [x] **S1 · La skill ordena escribir `~/.claude/evo-score` en cualquier entorno.** En claude.ai o en otra herramienta no hay `~/.claude` ni barra: la instrucción gasta una llamada a herramientas o falla. Debe aplicar solo cuando hay sistema de archivos local (Claude Code).
 - [ ] **W1 · Windows no se prueba.** Claude Code en Windows corre la statusLine con Git Bash, pero la CI solo cubre Linux y macOS.
 - [ ] **V1 · Cerrar la versión 2.3.0.** Todo lo de esta ronda está en `[Unreleased]`; falta fecharlo y numerarlo.
 
@@ -70,3 +70,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | U1 | Nota de más de 12 h en gris y sin color (`EVO_SCORE_MAX_AGE_MIN`, `find -mmin` portable); 5 pruebas nuevas. |
 | 2026-12-09 | U2 | `tools/empaquetar.py` + 2 pruebas + sección "En claude.ai" del README; `dist/` en `.gitignore`. Se registra A3 (límite de 200 caracteres). |
 | 2026-12-09 | U3 | Plantillas de bug, mejora, pregunta y PR; `CONTRIBUTING.md` las enlaza. Se agregan S1, W1 y V1 al seguimiento. |
+| 2026-12-09 | S1 | `SKILL.md` §6.1: escribir `evo-score` solo en Claude Code; línea fechada en el `CAMBIOS` del bloque DIFICULTAD. |
