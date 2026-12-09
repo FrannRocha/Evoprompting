@@ -45,4 +45,16 @@ assert_contains "Promt alto en verde" $'\033[32m9/10' "$raw"
 raw=$(printf '%s' '{"workspace":{"current_dir":"/x/a\\tb"}}' | EVO_SCORE_FILE="$SCORE" bash "$REPO/statusline.sh")
 assert_not_contains "no interpreta secuencias del nombre" $'\t' "$raw"
 
+printf 'DF=8\nPROMPT=9\n' > "$SCORE"
+touch -t 202001010000 "$SCORE"
+raw=$(printf '%s' "$J" | EVO_SCORE_FILE="$SCORE" bash "$REPO/statusline.sh")
+assert_contains "nota vieja: se atenúa" $'\033[2m8/10' "$raw"
+assert_not_contains "nota vieja: sin color de rango" $'\033[31m' "$raw"
+assert_eq "nota vieja: sigue mostrando los números" "mi proyecto  DF 8/10  Promt 9/10" "$(printf '%s' "$raw" | strip_ansi)"
+raw=$(printf '%s' "$J" | EVO_SCORE_MAX_AGE_MIN=0 EVO_SCORE_FILE="$SCORE" bash "$REPO/statusline.sh")
+assert_contains "EVO_SCORE_MAX_AGE_MIN=0 nunca atenúa" $'\033[31m8/10' "$raw"
+touch "$SCORE"
+raw=$(printf '%s' "$J" | EVO_SCORE_FILE="$SCORE" bash "$REPO/statusline.sh")
+assert_contains "nota reciente: con color" $'\033[31m8/10' "$raw"
+
 finish

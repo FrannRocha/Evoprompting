@@ -30,7 +30,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 ## Experiencia de uso
 
-- [ ] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
+- [x] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
 - [ ] **U2 · README sin sección de desarrollo** (cómo correr pruebas y validador) ni instrucciones para subir la skill a claude.ai.
 - [ ] **U3 · Plantillas de issues/PR** (`.github/`) que reflejen lo que pide `CONTRIBUTING.md` (etiquetas `enhancement`, `question`).
 
@@ -60,3 +60,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | H2 | `tests/`: 19 + 31 + 35 pruebas sin dependencias; `bash tests/run.sh` las corre todas. |
 | 2026-12-09 | H3 | CI: pruebas en ubuntu + macOS, validador estricto, `--secciones` y shellcheck; insignia y sección "Desarrollo" en el README. |
 | 2026-12-09 | H4 | `hooks/pre-commit` + 7 pruebas; documentado en el README. La autovalidación del repo detectó el EVO roto a propósito de la prueba nueva (se marcó `ignore-file`). |
+| 2026-12-09 | U1 | Nota de más de 12 h en gris y sin color (`EVO_SCORE_MAX_AGE_MIN`, `find -mmin` portable); 5 pruebas nuevas. |

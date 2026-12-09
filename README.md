@@ -172,6 +172,8 @@ Evoprompting  DF 5/10  Promt 9/10
 
 Funciona así: cada vez que Claude califica, escribe las notas en `~/.claude/evo-score`, y el `statusline.sh` del repo las pinta en la barra. Es la statusline oficial de Claude Code — totalmente integrada, sin hacks. Aplica en la CLI y la app de escritorio (la web no tiene statusline).
 
+Como `evo-score` es uno solo para todos tus proyectos, una nota de hace más de 12 horas se muestra **en gris y sin color**: sigue a la vista, pero no se confunde con la tarea actual. Para cambiar ese plazo, antepón la variable al comando de la statusLine en `settings.json`, p. ej. `EVO_SCORE_MAX_AGE_MIN=60 bash "…/statusline.sh"` (en minutos; `0` = nunca atenuar).
+
 ## Ejemplos reales
 
 ### Caso 1: en un prompt (el caso principal)
