@@ -4,6 +4,9 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ## [Unreleased]
 
+### Changed
+- **"Promt" → "Prompt"** en la barra, el README, el instalador y la regla `--siempre`: era un typo y la barra no decía lo mismo que la línea `📊 Dificultad · Prompt` del chat. `install.sh --siempre` reemplaza la regla vieja por la nueva y `--desinstalar` quita cualquiera de las dos. El archivo `evo-score` no cambia (ya usaba `PROMPT=`).
+
 ### Added
 - **`evo_lint.py --arreglar`**: el modo `arreglar` para lo mecánico, sin Claude. Migra `VIBE` → `EVO` con su línea fechada en `CAMBIOS`, quita el `ninguno` que quedó junto a una fecha y completa `EFECTIVIDAD: sin medir` / `CAMBIOS: ninguno` cuando faltan al final. Muestra el diff y solo escribe con `--escribir` (el mismo gate que `SKILL.md` §11). No toca comentarios de varias líneas ni lo que pide criterio; respeta los pragmas `evo-lint: ignore` y conserva los fines de línea CRLF. 11 pruebas nuevas. `SKILL.md` §11 lo usa en el modo `arreglar`.
 

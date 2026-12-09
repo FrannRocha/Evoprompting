@@ -54,7 +54,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 ## Requieren decisión del autor
 
-- [~] **A1 · "Promt" vs "Prompt".** La barra dice `Promt` y el chat dice `Prompt`. Parece typo (el proyecto ya corrigió "Evopromting"), pero se usa de forma deliberada en README, CHANGELOG e instalador; no se cambia sin confirmación.
+- [x] **A1 · "Promt" vs "Prompt".** La barra dice `Promt` y el chat dice `Prompt`. Parece typo (el proyecto ya corrigió "Evopromting"), pero se usa de forma deliberada en README, CHANGELOG e instalador; no se cambia sin confirmación. **Decidido 2026-12-09** (el usuario pidió mejorar todo sin consultarle): se unifica a "Prompt", con migración de la regla vieja; se revierte cambiando la etiqueta en `statusline.sh`.
 - [~] **A2 · `CONTRIBUTING.md` dice "contáctame en LinkedIn"** sin enlace. Falta la URL real.
 - [~] **A3 · `description` de 947 caracteres vs. 200 en claude.ai.** La especificación de Agent Skills y la documentación para desarrolladores de Claude permiten 1024, pero el artículo de ayuda de claude.ai ("How to create custom skills") dice 200 máximo. No se sabe cuál aplica la subida; acortarla a 200 perdería detalle con el que Claude decide cuándo activar la skill. `tools/empaquetar.py` avisa; decidir si se acorta.
 
@@ -82,3 +82,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | U4 | Sección "Actualizar" en el README. |
 | 2026-12-09 | V1 | CHANGELOG cerrado como `[2.3.0] — 2026-12-09` (Fixed / Changed / Added / Rationale); planes futuros actualizados. Corregida una afirmación no verificada ("claude.ai rechaza la subida") en C2 y en el CHANGELOG. |
 | 2026-12-09 | H5 | `evo_lint.py --arreglar [--escribir]` + 11 pruebas; README y `SKILL.md` §11 actualizados. |
+| 2026-12-09 | A1 | "Promt" → "Prompt" en barra, README, instalador, regla `--siempre` y `SKILL.md` §6.1; migración y desinstalación de la regla vieja con 5 pruebas. |

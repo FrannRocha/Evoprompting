@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instalador de Evoprompting para Claude Code.
 # Uso:  bash install.sh                → instala la skill + la barra integrada (statusline)
-#       bash install.sh --siempre      → además, DF/Promt se califican SIEMPRE, en todos tus proyectos
+#       bash install.sh --siempre      → además, DF/Prompt se califican SIEMPRE, en todos tus proyectos
 #       bash install.sh --desinstalar  → quita la barra, la regla --siempre y la calificación guardada
 #       bash install.sh --help         → muestra esta ayuda
 set -e
@@ -10,8 +10,8 @@ usage() {
   cat <<'TXT'
 Uso: bash install.sh [opción]
 
-  (sin opción)    Instala la skill evoprompting y la barra DF/Promt en la statusline de Claude Code.
-  --siempre       Además, agrega una regla global para calificar DF/Promt en TODOS tus proyectos.
+  (sin opción)    Instala la skill evoprompting y la barra DF/Prompt en la statusline de Claude Code.
+  --siempre       Además, agrega una regla global para calificar DF/Prompt en TODOS tus proyectos.
   --desinstalar   Quita la barra de settings.json, la regla --siempre de ~/.claude/CLAUDE.md
                   y ~/.claude/evo-score. Tu configuración se respalda antes de tocarla.
   -h, --help      Muestra esta ayuda.
@@ -168,17 +168,40 @@ install_status_line() {
   fi
 }
 
+# Quita la regla --siempre (y su comentario EVO y la línea en blanco previa) de CLAUDE.md, con
+# respaldo. Reconoce también la versión vieja de la regla, que decía "Promt".
+remove_siempre_rule() {
+  cp "$MEM" "$MEM.evoprompting.bak"
+  awk '
+    { line[NR] = $0 }
+    END {
+      for (i = 1; i <= NR; i++) {
+        if (line[i] !~ /^\*\*Marcador DF\/Promp?t siempre activo\.\*\*/) continue
+        skip[i] = 1
+        if (i < NR && line[i + 1] ~ /^<!-- EVO · MARCADOR/) skip[i + 1] = 1
+        if (i > 1 && line[i - 1] == "") skip[i - 1] = 1
+      }
+      for (i = 1; i <= NR; i++) if (!skip[i]) print line[i]
+    }
+  ' "$MEM.evoprompting.bak" > "$MEM.tmp" && mv "$MEM.tmp" "$MEM"
+}
+
 install_siempre() {
-  if grep -q 'Marcador DF/Promt' "$MEM" 2>/dev/null; then
-    echo "✓ El marcador DF/Promt permanente ya estaba activo."
+  if grep -q 'Marcador DF/Prompt siempre activo' "$MEM" 2>/dev/null; then
+    echo "✓ El marcador DF/Prompt permanente ya estaba activo."
     return
+  fi
+  local verb="activado"
+  if grep -q 'Marcador DF/Promt siempre activo' "$MEM" 2>/dev/null; then
+    remove_siempre_rule  # regla de una versión anterior: se reemplaza por la actual
+    verb="actualizado"
   fi
   cat >> "$MEM" <<'EOF'
 
-**Marcador DF/Promt siempre activo.** En cada tarea (uses o no la skill evoprompting), califica al terminar: DF = dificultad real de la tarea (1–10) y Promt = qué tan bien planteada estaba la petición (1–10). Sobrescribe `~/.claude/evo-score` con dos líneas: `DF=N` y `PROMPT=M`. Si Promt ≤ 6, sugiere en UNA línea cómo plantear la próxima iteración para que salga mejor.
-<!-- EVO · MARCADOR: califica DF/Promt en todo proyecto y alimenta la barra integrada (statusline). POR QUÉ: ayuda a iterar mejor incluso fuera de Evoprompting — ves en la barra qué tan difícil fue la tarea y qué tan bueno fue tu prompt, y recibes el tip de mejora cuando el prompt salió flojo. FUENTE: Francisco 2026-07-02. EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->
+**Marcador DF/Prompt siempre activo.** En cada tarea (uses o no la skill evoprompting), califica al terminar: DF = dificultad real de la tarea (1–10) y Prompt = qué tan bien planteada estaba la petición (1–10). Sobrescribe `~/.claude/evo-score` con dos líneas: `DF=N` y `PROMPT=M`. Si Prompt ≤ 6, sugiere en UNA línea cómo plantear la próxima iteración para que salga mejor.
+<!-- EVO · MARCADOR: califica DF/Prompt en todo proyecto y alimenta la barra integrada (statusline). POR QUÉ: ayuda a iterar mejor incluso fuera de Evoprompting — ves en la barra qué tan difícil fue la tarea y qué tan bueno fue tu prompt, y recibes el tip de mejora cuando el prompt salió flojo. FUENTE: Francisco 2026-07-02. EFECTIVIDAD: sin medir. CAMBIOS: 2026-12-09 → "Promt" → "Prompt", la misma palabra que usa la línea de calificación del chat. -->
 EOF
-  echo "✓ Marcador DF/Promt permanente activado (en $MEM)"
+  echo "✓ Marcador DF/Prompt permanente $verb (en $MEM)"
 }
 
 uninstall() {
@@ -196,21 +219,8 @@ uninstall() {
     echo "✓ La barra de Evoprompting no estaba configurada."
   fi
 
-  if grep -q 'Marcador DF/Promt siempre activo' "$MEM" 2>/dev/null; then
-    cp "$MEM" "$MEM.evoprompting.bak"
-    # Quita la regla, su comentario EVO y la línea en blanco que install.sh agrega antes.
-    awk '
-      { line[NR] = $0 }
-      END {
-        for (i = 1; i <= NR; i++) {
-          if (line[i] !~ /^\*\*Marcador DF\/Promt siempre activo\.\*\*/) continue
-          skip[i] = 1
-          if (i < NR && line[i + 1] ~ /^<!-- EVO · MARCADOR/) skip[i + 1] = 1
-          if (i > 1 && line[i - 1] == "") skip[i - 1] = 1
-        }
-        for (i = 1; i <= NR; i++) if (!skip[i]) print line[i]
-      }
-    ' "$MEM.evoprompting.bak" > "$MEM.tmp" && mv "$MEM.tmp" "$MEM"
+  if grep -qE 'Marcador DF/Promp?t siempre activo' "$MEM" 2>/dev/null; then
+    remove_siempre_rule
     echo "✓ Regla --siempre quitada de $MEM (respaldo: $MEM.evoprompting.bak)"
   fi
 
@@ -245,4 +255,4 @@ if [ "$SIEMPRE" = 1 ]; then
 fi
 
 echo ""
-echo "Listo. Reinicia tu sesión de Claude Code para ver /evoprompting y la barra DF/Promt."
+echo "Listo. Reinicia tu sesión de Claude Code para ver /evoprompting y la barra DF/Prompt."

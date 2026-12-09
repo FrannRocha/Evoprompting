@@ -27,9 +27,9 @@ git clone https://github.com/FrannRocha/Evoprompting.git ~/.claude/skills/evopro
 bash ~/.claude/skills/evoprompting/install.sh
 ```
 
-Eso instala la skill **y** la barra integrada DF/Promt en la statusline de Claude Code. Reinicia tu sesión y tendrás `/evoprompting` y los chips en la barra. (En Windows, corre los comandos desde Git Bash o WSL.)
+Eso instala la skill **y** la barra integrada DF/Prompt en la statusline de Claude Code. Reinicia tu sesión y tendrás `/evoprompting` y los chips en la barra. (En Windows, corre los comandos desde Git Bash o WSL.)
 
-**¿Quieres DF/Promt en TODOS tus proyectos, aunque no usen Evoprompting?**
+**¿Quieres DF/Prompt en TODOS tus proyectos, aunque no usen Evoprompting?**
 
 ```bash
 bash ~/.claude/skills/evoprompting/install.sh --siempre
@@ -66,7 +66,7 @@ claude.ai pide un ZIP cuya carpeta raíz se llame igual que el `name` de la skil
 python3 tools/empaquetar.py     # → dist/evoprompting.zip (SKILL.md, LICENSE y el validador)
 ```
 
-Luego, en claude.ai: **Customize → Skills → Add → Upload skill**, elige el ZIP y activa la skill en esa misma página. Necesitas tener activada la ejecución de código. (La barra DF/Promt es solo de Claude Code; en claude.ai la calificación aparece en el chat.)
+Luego, en claude.ai: **Customize → Skills → Add → Upload skill**, elige el ZIP y activa la skill en esa misma página. Necesitas tener activada la ejecución de código. (La barra DF/Prompt es solo de Claude Code; en claude.ai la calificación aparece en el chat.)
 
 > La ayuda de claude.ai menciona un máximo de 200 caracteres para `description`, mientras que la especificación de Agent Skills y la documentación para desarrolladores permiten 1024. La de esta skill mide 947: si la subida la rechaza por eso, avísanos en un issue.
 
@@ -180,7 +180,7 @@ bloque culpable. Detalle: skill `evoprompting`.
 
 Eso activa el automatismo **solo en ese proyecto**, sin sobre-activarlo en los demás.
 
-## La calificación DF/Promt
+## La calificación DF/Prompt
 
 Cada vez que Claude evalúa una tarea con Evoprompting, su respuesta abre con esta línea — la ves directo en el chat, igual que ves los contadores de GitHub:
 
@@ -193,10 +193,10 @@ Si el trabajo termina en un pull request, la misma calificación se repite al fi
 
 ### La barra integrada a la UI (statusline)
 
-Con `install.sh`, DF y Promt también aparecen como **chips nativos en la barra inferior de Claude Code**, con color según el valor (DF alto = rojo, prompt bien planteado = verde):
+Con `install.sh`, DF y Prompt también aparecen como **chips nativos en la barra inferior de Claude Code**, con color según el valor (DF alto = rojo, prompt bien planteado = verde):
 
 ```
-Evoprompting  DF 5/10  Promt 9/10
+Evoprompting  DF 5/10  Prompt 9/10
 ```
 
 Funciona así: cada vez que Claude califica, escribe las notas en `~/.claude/evo-score`, y el `statusline.sh` del repo las pinta en la barra. Es la statusline oficial de Claude Code — totalmente integrada, sin hacks. Aplica en la CLI y la app de escritorio (la web no tiene statusline).

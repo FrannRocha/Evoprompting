@@ -39,7 +39,7 @@ assert_contains "instalación nueva crea settings.json" "archivo nuevo" "$out"
 cmd=$(status_cmd)
 assert_eq "comando con la ruta entre comillas" "bash \"$TEST_HOME/.claude/skills/evoprompting/statusline.sh\"" "$cmd"
 bar=$(printf '{"workspace":{"current_dir":"/x/proj"}}' | HOME="$TEST_HOME" bash -c "$cmd" | strip_ansi)
-assert_eq "el comando instalado corre con espacios en la ruta" "proj  DF —  Promt —" "$bar"
+assert_eq "el comando instalado corre con espacios en la ruta" "proj  DF —  Prompt —" "$bar"
 assert_eq "copia el validador" "yes" "$([ -f "$TEST_HOME/.claude/skills/evoprompting/tools/evo_lint.py" ] && echo yes)"
 assert_eq "copia el hook de pre-commit" "yes" "$([ -x "$TEST_HOME/.claude/skills/evoprompting/hooks/pre-commit" ] && echo yes)"
 assert_contains "reinstalar no duplica" "ya estaba configurada" "$(install)"
@@ -104,9 +104,9 @@ new_home
 printf '# Mis reglas\n\nUsa español.\n' > "$TEST_HOME/.claude/CLAUDE.md"
 echo '{"model":"opus"}' > "$TEST_HOME/.claude/settings.json"
 install --siempre >/dev/null
-assert_contains "--siempre agrega la regla" "Marcador DF/Promt siempre activo" "$(cat "$TEST_HOME/.claude/CLAUDE.md")"
+assert_contains "--siempre agrega la regla" "Marcador DF/Prompt siempre activo" "$(cat "$TEST_HOME/.claude/CLAUDE.md")"
 install --siempre >/dev/null
-assert_eq "--siempre no la duplica" "1" "$(grep -c 'Marcador DF/Promt siempre activo' "$TEST_HOME/.claude/CLAUDE.md")"
+assert_eq "--siempre no la duplica" "1" "$(grep -c 'Marcador DF/Prompt siempre activo' "$TEST_HOME/.claude/CLAUDE.md")"
 out=$(install --desinstalar)
 assert_contains "desinstalar quita la barra" "Barra quitada" "$out"
 assert_eq "…y deja el resto de settings.json" '{"model":"opus"}' "$("$PY" -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), separators=(",",":")))' "$TEST_HOME/.claude/settings.json")"
@@ -119,5 +119,21 @@ new_home
 echo '{"statusLine":{"type":"command","command":"echo hola"}}' > "$TEST_HOME/.claude/settings.json"
 install --desinstalar >/dev/null
 assert_contains "desinstalar no toca una statusLine ajena" "echo hola" "$(settings)"
+
+# Regla --siempre de una versión anterior (decía "Promt"): se migra y también se desinstala.
+OLD_RULE='**Marcador DF/Promt siempre activo.** En cada tarea califica DF/Promt.
+<!-- EVO · MARCADOR: califica DF/Promt. POR QUÉ: x. FUENTE: y. EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->'
+new_home
+printf '# Mis reglas\n\n%s\n' "$OLD_RULE" > "$TEST_HOME/.claude/CLAUDE.md"
+out=$(install --siempre)
+assert_contains "regla vieja (Promt) → se actualiza" "permanente actualizado" "$out"
+mem=$(cat "$TEST_HOME/.claude/CLAUDE.md")
+assert_not_contains "…sin rastro de la vieja" "DF/Promt siempre" "$mem"
+assert_eq "…y queda una sola regla" "1" "$(grep -c 'Marcador DF/Prompt siempre activo' "$TEST_HOME/.claude/CLAUDE.md")"
+assert_contains "…conservando el resto" "# Mis reglas" "$mem"
+new_home
+printf '# Mis reglas\n\n%s\n' "$OLD_RULE" > "$TEST_HOME/.claude/CLAUDE.md"
+install --desinstalar >/dev/null
+assert_eq "desinstalar quita también la regla vieja" "# Mis reglas" "$(cat "$TEST_HOME/.claude/CLAUDE.md")"
 
 finish
