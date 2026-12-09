@@ -4,7 +4,7 @@ Bitácora de mejoras del repo: qué se encontró, por qué importa y su estado. 
 
 Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (no se toca sin confirmar).
 
-**Estado al 2026-12-09:** cerrados 34 ítems en dos rondas: la versión 2.3.0 (robustez, validador, pruebas, CI) y la 2.4.0 (`--arreglar`, Action, pre-commit.com, hook sobre el staging, "Prompt", barra con comillas, resumen en inglés). De las decisiones del autor, A1 y A3 se resolvieron con criterio propio (reversibles); queda A2 (falta la URL de LinkedIn). Pruebas: `bash tests/run.sh` (29 + 38 + 13 + 47 + 3). La CI pasa en Linux, macOS y Windows.
+**Estado al 2026-12-09:** cerrados 37 ítems: la versión 2.3.0 (robustez, validador, pruebas, CI), la 2.4.0 (`--arreglar`, Action, pre-commit.com, hook sobre el staging, "Prompt", barra con comillas, resumen en inglés) y, en `[Unreleased]`, H9–H11 (carpetas generadas, Action con comodines y probada en 3 sistemas, UTF-8 en Windows). De las decisiones del autor, A1 y A3 se resolvieron con criterio propio (reversibles); queda A2 (falta la URL de LinkedIn). Pruebas: `bash tests/run.sh` (29 + 38 + 14 + 14 + 49 + 3). La CI pasa en Linux, macOS y Windows.
 
 ## Críticas (rompen algo hoy)
 
