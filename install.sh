@@ -14,25 +14,61 @@ STATUS_CMD="bash \"$SKILL_DIR/statusline.sh\""
 # Imprime una cadena como literal JSON (escapa barras invertidas y comillas).
 json_str() { local s=$1; s=${s//\\/\\\\}; s=${s//\"/\\\"}; printf '"%s"' "$s"; }
 
-# Agrega o actualiza "statusLine" en settings.json sin tocar lo demás. Falla si no hay python3.
+BACKUP="$SETTINGS.evoprompting.bak"
+
+# Agrega o actualiza "statusLine" en settings.json sin tocar lo demás, con respaldo previo
+# y escritura atómica. Devuelve 0 si escribió, 2 si el archivo no es un objeto JSON válido,
+# 3 si no hay python3 ni jq, y 1 ante cualquier otro error.
 write_status_line() {
-  command -v python3 >/dev/null 2>&1 || return 1
-  python3 - "$SETTINGS" "$STATUS_CMD" <<'PY'
-import json, sys
-path, cmd = sys.argv[1], sys.argv[2]
-with open(path, encoding="utf-8") as f:
-    data = json.load(f)
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$SETTINGS" "$STATUS_CMD" "$BACKUP" <<'PY'
+import json, os, shutil, sys
+path, cmd, backup = sys.argv[1:4]
+try:
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+except ValueError:
+    sys.exit(2)
+if not isinstance(data, dict):
+    sys.exit(2)
+shutil.copy2(path, backup)
 data["statusLine"] = {"type": "command", "command": cmd, "padding": 0}
-with open(path, "w", encoding="utf-8") as f:
+tmp = path + ".tmp"
+with open(tmp, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2, ensure_ascii=False)
     f.write("\n")
+os.replace(tmp, path)
 PY
+  elif command -v jq >/dev/null 2>&1; then
+    jq -e 'type == "object"' "$SETTINGS" >/dev/null 2>&1 || return 2
+    cp "$SETTINGS" "$BACKUP" || return 1
+    jq --arg cmd "$STATUS_CMD" '.statusLine = {type: "command", command: $cmd, padding: 0}' \
+      "$SETTINGS" > "$SETTINGS.tmp" || return 1
+    mv "$SETTINGS.tmp" "$SETTINGS" || return 1
+  else
+    return 3
+  fi
 }
 
-manual_status_line() {
-  echo "⚠ No pude editar $SETTINGS automáticamente (falta python3 o el archivo no es JSON válido)."
+manual_hint() {
   echo "  Agrega a mano dentro de $SETTINGS:"
   echo "  \"statusLine\": { \"type\": \"command\", \"command\": $(json_str "$STATUS_CMD"), \"padding\": 0 }"
+}
+
+# Corre write_status_line y explica el resultado. $1 = mensaje de éxito.
+apply_status_line() {
+  local rc=0
+  write_status_line || rc=$?
+  case $rc in
+    0) echo "$1"
+       echo "  Respaldo de tu configuración anterior: $BACKUP" ;;
+    2) echo "⚠ $SETTINGS no es un objeto JSON válido (¿una coma de más o un comentario?) — no lo toco."
+       manual_hint ;;
+    3) echo "⚠ No encontré python3 ni jq para editar $SETTINGS sin riesgo de romperlo."
+       manual_hint ;;
+    *) echo "⚠ No pude escribir en $SETTINGS."
+       manual_hint ;;
+  esac
 }
 
 mkdir -p "$SKILL_DIR"
@@ -43,26 +79,23 @@ chmod +x "$SKILL_DIR/statusline.sh"
 [ -f "$CLAUDE_DIR/evo-score" ] || printf 'DF=0\nPROMPT=0\n' > "$CLAUDE_DIR/evo-score"
 echo "✓ Skill instalada en $SKILL_DIR"
 
+# Un settings.json vacío (o solo espacios) se trata como inexistente.
+if [ -f "$SETTINGS" ] && ! grep -q '[^[:space:]]' "$SETTINGS"; then
+  rm -f "$SETTINGS"
+fi
+
 if [ -f "$SETTINGS" ] && grep -q '"statusLine"' "$SETTINGS"; then
   if grep -qF "$(json_str "$STATUS_CMD")" "$SETTINGS"; then
     echo "✓ La barra integrada ya estaba configurada."
   elif grep -q 'evoprompting/statusline.sh' "$SETTINGS"; then
     # Instalación previa con la ruta sin comillas: se actualiza al formato seguro.
-    if write_status_line; then
-      echo "✓ Barra integrada actualizada en $SETTINGS (ruta entre comillas)"
-    else
-      manual_status_line
-    fi
+    apply_status_line "✓ Barra integrada actualizada en $SETTINGS (ruta entre comillas)"
   else
     echo "⚠ Ya tienes otra statusLine en $SETTINGS — no la piso."
     echo "  Para usar la de Evoprompting, cambia su \"command\" a: $(json_str "$STATUS_CMD")"
   fi
 elif [ -f "$SETTINGS" ]; then
-  if write_status_line; then
-    echo "✓ Barra integrada configurada en $SETTINGS"
-  else
-    manual_status_line
-  fi
+  apply_status_line "✓ Barra integrada configurada en $SETTINGS"
 else
   mkdir -p "$CLAUDE_DIR"
   printf '{\n  "statusLine": {\n    "type": "command",\n    "command": %s,\n    "padding": 0\n  }\n}\n' "$(json_str "$STATUS_CMD")" > "$SETTINGS"

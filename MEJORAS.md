@@ -15,9 +15,9 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 ## Robustez del instalador
 
-- [ ] **R1 · Sin respaldo de `settings.json`.** Se reescribe el archivo del usuario sin copia previa.
-- [ ] **R2 · `settings.json` inválido = traceback de Python** y aborto por `set -e`, sin explicar qué hacer.
-- [ ] **R3 · Sin `python3` no hay edición automática**, aunque `jq` esté instalado.
+- [x] **R1 · Sin respaldo de `settings.json`.** Se reescribe el archivo del usuario sin copia previa.
+- [x] **R2 · `settings.json` inválido = traceback de Python** y aborto por `set -e`, sin explicar qué hacer.
+- [x] **R3 · Sin `python3` no hay edición automática**, aunque `jq` esté instalado.
 - [ ] **R4 · Sin desinstalador.** No hay forma limpia de quitar la statusLine ni la regla `--siempre` de `~/.claude/CLAUDE.md`.
 - [ ] **R5 · Sin `--help`** y las banderas no se pueden combinar ni se validan (una bandera desconocida se ignora en silencio).
 
@@ -53,3 +53,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | C3 | Ruta de la statusLine entre comillas; instalaciones viejas se actualizan. Probado con `$HOME` = `…/Juan Pérez` en 6 escenarios. |
 | 2026-12-09 | C4, C5 | `statusline.sh`: notas fuera de 1–10 → `—`; carpeta cortada por `/` y `\`; salida con `%s` en vez de `%b`. |
 | 2026-12-09 | C6 | `.gitattributes` con `eol=lf` para todo el texto. |
+| 2026-12-09 | R1, R2, R3 | Respaldo + escritura atómica de `settings.json`; JSON inválido explicado sin traceback; `jq` como alternativa a `python3`. Probado con Python, solo `jq` y sin ninguno. |

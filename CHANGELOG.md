@@ -9,9 +9,11 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 - **`install.sh` con rutas con espacios**: el `command` de la statusLine ahora lleva la ruta entre comillas (`bash "…/statusline.sh"`); antes, un `$HOME` con espacios (p. ej. `C:\Users\Juan Pérez`) dejaba la barra sin funcionar. Las instalaciones previas con la ruta sin comillas se actualizan solas al volver a correr `install.sh`.
 - **`statusline.sh` solo acepta notas de 1 a 10**: un `DF=15` ya no se pinta como `15/10` (se muestra `—`); los ceros a la izquierda (`PROMPT=07`) se normalizan.
 - **`statusline.sh` con rutas de Windows**: el nombre de la carpeta se corta también por `\`, así que `C:\Users\fran\proj` muestra `proj` y no la ruta completa. La salida ya no interpreta secuencias `\` del nombre de la carpeta.
+- **`install.sh` edita `settings.json` sin riesgo**: guarda un respaldo (`settings.json.evoprompting.bak`) antes de tocarlo y escribe de forma atómica. Si el archivo no es JSON válido, ya no aborta con un traceback de Python: explica el problema, no lo modifica y muestra qué agregar a mano. Un `settings.json` vacío se trata como nuevo.
 
 ### Added
 - **`.gitattributes`** que fija fin de línea LF: al clonar en Windows con `core.autocrlf=true`, los `.sh` ya no quedan en CRLF (bash fallaba con `$'\r': command not found`).
+- **`install.sh` usa `jq` si no hay `python3`** para configurar la barra; antes, sin Python, solo daba instrucciones manuales.
 
 ## [2.2.1] — 2026-07-02
 
