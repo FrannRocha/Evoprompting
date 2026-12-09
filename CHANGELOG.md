@@ -2,31 +2,36 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
-## [Unreleased]
+## [2.3.0] — 2026-12-09
 
 ### Fixed
-- **Frontmatter de `SKILL.md` válido**: la descripción iba sin comillas y contenía `: `, que un parser YAML estricto rechaza (`mapping values are not allowed here`); además medía 1033 caracteres, por encima del límite de 1024 del estándar de Agent Skills (claude.ai rechaza la subida). Ahora va entre comillas y mide 947, con el mismo contenido.
-- **`install.sh` con rutas con espacios**: el `command` de la statusLine ahora lleva la ruta entre comillas (`bash "…/statusline.sh"`); antes, un `$HOME` con espacios (p. ej. `C:\Users\Juan Pérez`) dejaba la barra sin funcionar. Las instalaciones previas con la ruta sin comillas se actualizan solas al volver a correr `install.sh`.
+- **Frontmatter de `SKILL.md` válido**: la descripción iba sin comillas y contenía `: `, que un parser YAML estricto rechaza (`mapping values are not allowed here`); además medía 1033 caracteres, por encima del máximo de 1024 de la especificación de Agent Skills. Ahora va entre comillas y mide 947, con el mismo contenido.
+- **`install.sh` con rutas con espacios**: el `command` de la statusLine ahora lleva la ruta entre comillas (`bash "…/statusline.sh"`); antes, un `$HOME` con espacios (p. ej. `C:\Users\Juan Pérez`) dejaba la barra sin funcionar. Las instalaciones previas se actualizan solas al volver a correr `install.sh`.
+- **`install.sh` edita `settings.json` sin riesgo**: guarda un respaldo (`settings.json.evoprompting.bak`) y escribe de forma atómica. Si el archivo no es JSON válido ya no aborta con un traceback de Python: lo explica, no lo modifica y muestra qué agregar a mano. Un `settings.json` vacío se trata como nuevo.
+- **Windows: `python3` de la Microsoft Store.** `install.sh` y el hook de pre-commit tomaban por válido ese acceso directo (existe, pero falla al ejecutarse) y nunca intentaban `jq`. Ahora buscan un Python 3 que de verdad corra (`python3` o `python`). Los scripts de Python ya no se caen con `UnicodeEncodeError` en consolas que no son UTF-8.
 - **`statusline.sh` solo acepta notas de 1 a 10**: un `DF=15` ya no se pinta como `15/10` (se muestra `—`); los ceros a la izquierda (`PROMPT=07`) se normalizan.
 - **`statusline.sh` con rutas de Windows**: el nombre de la carpeta se corta también por `\`, así que `C:\Users\fran\proj` muestra `proj` y no la ruta completa. La salida ya no interpreta secuencias `\` del nombre de la carpeta.
-- **`install.sh` edita `settings.json` sin riesgo**: guarda un respaldo (`settings.json.evoprompting.bak`) antes de tocarlo y escribe de forma atómica. Si el archivo no es JSON válido, ya no aborta con un traceback de Python: explica el problema, no lo modifica y muestra qué agregar a mano. Un `settings.json` vacío se trata como nuevo.
-- **Documentación**: typo "evoprompteé" → "evopromptee" en el README; el Ejemplo 3 de `example.md` importa `re`; el Ejemplo 10 ya no escribe `CAMBIOS: ninguno → 2026-07-02 → …` (al primer cambio, `ninguno` se reemplaza por la línea fechada — lo detectó `evo_lint.py`). El Ejemplo 8 (`evaluar`) abre con la línea `📊 Dificultad · Prompt` de §6.1 e incluye el consejo para la próxima iteración que §6.1 exige cuando Prompt ≤ 6; antes usaba el formato viejo.
-- **`SKILL.md` §6.1: `evo-score` solo en Claude Code.** La skill pedía escribir `~/.claude/evo-score` en cualquier entorno; en claude.ai u otras herramientas no existe ni hay barra, así que ahora ese paso se omite y basta la línea en el chat.
-- **Windows: `python3` de la Microsoft Store.** `install.sh` y el hook de pre-commit tomaban por válido el acceso directo `python3` de la Store (existe, pero falla al ejecutarse) y nunca intentaban `jq`. Ahora buscan un Python 3 que de verdad corra (`python3` o `python`). `evo_lint.py` y `empaquetar.py` ya no se caen con `UnicodeEncodeError` en una consola que no es UTF-8.
+- **Documentación**: typo "evoprompteé" → "evopromptee" en el README; el Ejemplo 3 de `example.md` importa `re`; el Ejemplo 10 ya no escribe `CAMBIOS: ninguno → 2026-07-02 → …` (al primer cambio, `ninguno` se reemplaza — lo detectó `evo_lint.py`); el Ejemplo 8 (`evaluar`) abre con la línea `📊 Dificultad · Prompt` de §6.1 e incluye el consejo que §6.1 exige cuando Prompt ≤ 6.
+
+### Changed
+- **`SKILL.md` §6.1: `evo-score` solo en Claude Code.** La skill pedía escribir `~/.claude/evo-score` en cualquier entorno; en claude.ai u otras herramientas no existe ni hay barra, así que ese paso se omite y basta la línea en el chat.
+- **`SKILL.md` §11: `auditar` corre primero `tools/evo_lint.py`** si existe; el modelo se enfoca en lo que pide criterio (un POR QUÉ vacío de sentido, una etiqueta que no nombra el rol).
+- **La barra atenúa la nota vieja**: `~/.claude/evo-score` es uno solo para todos los proyectos, así que al abrir otro la barra mostraba la nota de una tarea anterior como si fuera actual. Si el archivo tiene más de 12 horas, los números salen en gris y sin color de rango (`EVO_SCORE_MAX_AGE_MIN`, en minutos; `0` = nunca).
 
 ### Added
-- **`.gitattributes`** que fija fin de línea LF: al clonar en Windows con `core.autocrlf=true`, los `.sh` ya no quedan en CRLF (bash fallaba con `$'\r': command not found`).
-- **Validador EVO `tools/evo_lint.py`** (de los planes futuros): revisa los 5 campos y su orden, etiqueta en MAYÚSCULAS, `CAMBIOS` con fechas reales y en orden, tags `VIBE` por migrar, y el frontmatter de `SKILL.md` (YAML válido, `name`, `description` ≤ 1024). `--secciones` exige una EVO por sección `##`; `--estricto` cuenta los avisos como errores. Solo usa la biblioteca estándar de Python (si PyYAML está instalado, lo aprovecha). El modo `auditar` de `SKILL.md` §11 lo corre primero si existe, y `install.sh` lo copia junto con la skill.
-- **Pruebas automatizadas** (`bash tests/run.sh`): 19 de `statusline.sh` (rango, colores, CRLF, rutas de Windows), 31 de `install.sh` en un `$HOME` con espacios y acento (instalación nueva, actualización, JSON inválido, sin `python3`, sin `python3` ni `jq`, `--siempre`, `--desinstalar`) y 35 de `evo_lint.py`, incluida la que verifica que el repo pasa su propio validador. Sin dependencias: bash y Python 3. `evo_lint.py` acepta `evo-lint: ignore-file` para saltar archivos con ejemplos rotos a propósito.
-- **CI en GitHub Actions** (`.github/workflows/ci.yml`): pruebas en Linux, macOS (bash 3.2 y herramientas BSD) y Windows (Git Bash, como Claude Code), validador EVO en modo estricto sobre todo el repo, `--secciones` sobre `SKILL.md` y shellcheck. Insignia de estado en el README y sección "Desarrollo".
-- **Hook de pre-commit** (`hooks/pre-commit`, de los planes futuros): valida con `evo_lint.py` los comentarios EVO de los archivos que vas a commitear y detiene el commit si hay errores; sin validador o sin Python, avisa y deja pasar. `install.sh` lo copia con la skill; 7 pruebas nuevas en un repo git desechable.
-- **Nota vieja atenuada en la barra**: `~/.claude/evo-score` es uno solo para todos los proyectos, así que al abrir otro la barra mostraba la nota de una tarea anterior como si fuera actual. Si el archivo tiene más de 12 horas, `statusline.sh` muestra los números en gris y sin color de rango. Se ajusta con `EVO_SCORE_MAX_AGE_MIN` (minutos; `0` = nunca).
-- **Empaquetador para claude.ai** (`tools/empaquetar.py`): arma `dist/evoprompting.zip` con la carpeta `evoprompting/` en la raíz, como exige claude.ai (el clon se llama `Evoprompting/` y no sirve tal cual), valida el frontmatter antes y avisa si `description` pasa de 200 caracteres. El README explica cómo subirlo (Customize → Skills → Add → Upload skill).
-- **Plantillas de issues y PR** (`.github/`): bug, mejora y pregunta con las etiquetas que menciona `CONTRIBUTING.md`, y un PR con la lista de pruebas y la regla de dogfooding (EVO con `CAMBIOS` fechado en cada bloque tocado).
-- **README: cómo actualizar** (`git pull` + volver a correr `install.sh`, que es idempotente y migra la configuración de la barra).
+- **Validador EVO `tools/evo_lint.py`** (de los planes futuros): revisa los 5 campos y su orden, la etiqueta en MAYÚSCULAS, `CAMBIOS` con fechas reales y en orden, tags `VIBE` por migrar y el frontmatter de `SKILL.md` (YAML válido, `name`, `description` ≤ 1024). `--secciones` exige una EVO por sección `##`; `--estricto` cuenta los avisos como errores; `evo-lint: ignore` y `evo-lint: ignore-file` saltan una línea o un archivo. Solo biblioteca estándar (aprovecha PyYAML si está).
+- **Hook de pre-commit** (`hooks/pre-commit`, de los planes futuros): detiene el commit si un comentario EVO de los archivos commiteados está roto; sin validador o sin Python, avisa y deja pasar.
+- **CI en GitHub Actions** (de los planes futuros): pruebas en Linux, macOS (bash 3.2, herramientas BSD) y Windows (Git Bash, como Claude Code), validador estricto sobre todo el repo, `--secciones` sobre `SKILL.md` y shellcheck. Insignia en el README.
+- **Pruebas automatizadas** (`bash tests/run.sh`, sin dependencias): 24 de `statusline.sh`, 33 de `install.sh` en un `$HOME` con espacios y acento (incluye las vías sin Python, con el `python3` de la Store y sin `jq`), 7 del hook en un repo git desechable, 35 de `evo_lint.py` (una exige que el repo pase su propio validador) y 2 de `empaquetar.py`.
 - **`install.sh --desinstalar`**: quita la statusLine de Evoprompting (no toca una ajena), la regla `--siempre` de `~/.claude/CLAUDE.md` y `~/.claude/evo-score`, con respaldo `*.evoprompting.bak` de cada archivo editado.
-- **`install.sh --help`** y validación de opciones: una opción desconocida o `--siempre` junto con `--desinstalar` ahora se rechazan con código 2 en vez de ignorarse en silencio.
-- **`install.sh` usa `jq` si no hay `python3`** para configurar la barra; antes, sin Python, solo daba instrucciones manuales.
+- **`install.sh --help`** y validación de opciones: una opción desconocida o `--siempre` junto con `--desinstalar` se rechazan con código 2 en vez de ignorarse en silencio.
+- **`install.sh` usa `jq` si no hay Python** para configurar la barra; antes, sin Python, solo daba instrucciones manuales. También copia el validador y el hook junto con la skill.
+- **Empaquetador para claude.ai** (`tools/empaquetar.py`): arma `dist/evoprompting.zip` con la carpeta `evoprompting/` en la raíz, como exige claude.ai (el clon se llama `Evoprompting/` y no sirve tal cual), valida el frontmatter y avisa si `description` pasa de 200 caracteres, el máximo que menciona la ayuda de claude.ai.
+- **`.gitattributes`** con fin de línea LF: al clonar en Windows con `core.autocrlf=true`, los `.sh` ya no quedan en CRLF (bash fallaba con `$'\r': command not found`).
+- **README**: cómo actualizar, cómo desinstalar, cómo subir la skill a claude.ai, cómo validar sin Claude y sección "Desarrollo". **Plantillas de issues y PR** en `.github/`. **`MEJORAS.md`**: bitácora de áreas de oportunidad con su estado.
+
+### Rationale
+La v2 definió la metodología; la 2.3.0 la vuelve confiable. Varios errores rompían la instalación sin avisar (frontmatter inválido, rutas con espacios, el `python3` de la Store), y el formato EVO solo se podía revisar a mano. Ahora el formato se valida solo (CLI, hook y CI), el repo se audita a sí mismo en cada push y cada arreglo tiene una prueba que habría fallado antes.
 
 ## [2.2.1] — 2026-07-02
 
@@ -97,6 +102,6 @@ Extraída de una regla de proyecto para ser portátil y agnóstica del lenguaje.
 
 ## Planes futuros
 
-- [ ] CLI autónomo (`evoprompting-cli`) para auditar/arreglar sin depender de Claude.
-- [ ] Validador de formato EVO en CI/CD.
-- [ ] Integración con sistemas de control de versiones (git hooks).
+- [ ] CLI autónomo para auditar/arreglar sin depender de Claude — `auditar` ya existe (`tools/evo_lint.py`, 2.3.0); falta `arreglar`.
+- [x] Validador de formato EVO en CI/CD (2.3.0).
+- [x] Integración con sistemas de control de versiones: hook de pre-commit (2.3.0).

@@ -7,7 +7,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 ## Críticas (rompen algo hoy)
 
 - [x] **C1 · Frontmatter de `SKILL.md` es YAML inválido.** La descripción no lleva comillas y contiene `: ` (p. ej. "anotar es automático: cada bloque…"), lo que un parser YAML estricto rechaza (`mapping values are not allowed here`). Según el cargador, la skill no se registra o pierde la descripción con la que se activa.
-- [x] **C2 · Descripción de 1033 caracteres.** El estándar de Agent Skills limita `description` a 1024; claude.ai rechaza la subida y otros cargadores la truncan.
+- [x] **C2 · Descripción de 1033 caracteres.** El estándar de Agent Skills limita `description` a 1024; un validador del estándar la marca como inválida.
 - [x] **C3 · `install.sh` no entrecomilla la ruta en el `command` de la statusLine.** Con un `$HOME` con espacios (común en Windows: `C:\Users\Juan Pérez`) la barra no corre.
 - [x] **C4 · `statusline.sh` no valida el rango 1–10.** `DF=15` se pinta como `15/10`.
 - [x] **C5 · `statusline.sh` con rutas de Windows.** El JSON trae `C:\\Users\\…`; `basename` no corta por `\` y la barra muestra la ruta completa.
@@ -40,7 +40,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 - [x] **W1 · Windows no se prueba.** Claude Code en Windows corre la statusLine con Git Bash, pero la CI solo cubre Linux y macOS.
 - [x] **E1 · `example.md` Ejemplo 8 no sigue §6.1.** La salida de `evaluar` no abría con la línea `📊 Dificultad · Prompt` ni traía el consejo para la próxima iteración (Prompt ≤ 6).
 - [x] **U4 · El README no dice cómo actualizar.** Quien instaló antes necesita `git pull` y volver a correr `install.sh` para recibir, por ejemplo, la ruta entre comillas.
-- [ ] **V1 · Cerrar la versión 2.3.0.** Todo lo de esta ronda está en `[Unreleased]`; falta fecharlo y numerarlo.
+- [x] **V1 · Cerrar la versión 2.3.0.** Todo lo de esta ronda está en `[Unreleased]`; falta fecharlo y numerarlo.
 
 ## Documentación y ejemplos
 
@@ -76,3 +76,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | W1 | Windows en la CI (Git Bash). De paso: `python3` de la Microsoft Store ya no bloquea la vía `jq` (prueba nueva que falla con el instalador anterior) y los scripts de Python no se caen en consolas cp1252. |
 | 2026-12-09 | E1 | Ejemplo 8 con la línea de calificación, la nota de Prompt y el consejo de mejora. |
 | 2026-12-09 | U4 | Sección "Actualizar" en el README. |
+| 2026-12-09 | V1 | CHANGELOG cerrado como `[2.3.0] — 2026-12-09` (Fixed / Changed / Added / Rationale); planes futuros actualizados. Corregida una afirmación no verificada ("claude.ai rechaza la subida") en C2 y en el CHANGELOG. |
