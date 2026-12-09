@@ -114,7 +114,7 @@ Para validar en cada commit de un proyecto, copia el hook de pre-commit (desde l
 cp ~/.claude/skills/evoprompting/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 ```
 
-Si un comentario EVO de los archivos que vas a commitear está roto, el commit se detiene y te dice qué falta (`git commit --no-verify` lo salta una vez). Si no encuentra el validador o Python, avisa y deja pasar el commit.
+Si un comentario EVO de lo que vas a commitear está roto, el commit se detiene y te dice qué falta. Revisa la versión en staging —la que de verdad entra al commit—, así que arreglar un archivo sin volver a hacer `git add` no basta (`git commit --no-verify` lo salta una vez). Si no encuentra el validador o Python, avisa y deja pasar el commit.
 
 ## El formato del comentario
 

@@ -32,6 +32,8 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 - [x] **H5 · `arreglar` sin Claude.** El CLI solo audita. Hay arreglos mecánicos seguros que no necesitan criterio: migrar `VIBE` → `EVO` con su línea fechada en `CAMBIOS`, quitar el `ninguno` que quedó junto a una fecha, completar `EFECTIVIDAD: sin medir` / `CAMBIOS: ninguno` cuando faltan al final. Debe mostrar el diff y escribir solo con confirmación explícita (el mismo gate que `arreglar` en `SKILL.md` §11).
 
+- [x] **H6 · El hook valida la carpeta de trabajo, no el staging.** Un archivo roto en staging que se arregla sin `git add` pasaba la validación y el commit llevaba la versión rota.
+
 ## Experiencia de uso
 
 - [x] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
@@ -84,3 +86,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | H5 | `evo_lint.py --arreglar [--escribir]` + 11 pruebas; README y `SKILL.md` §11 actualizados. |
 | 2026-12-09 | A1 | "Promt" → "Prompt" en barra, README, instalador, regla `--siempre` y `SKILL.md` §6.1; migración y desinstalación de la regla vieja con 5 pruebas. |
 | 2026-12-09 | A3 | `empaquetar.py --corta` (descripción de 194 caracteres solo en el ZIP) + prueba que verifica que el resto del SKILL.md es idéntico y pasa el validador. |
+| 2026-12-09 | H6 | El hook exporta el staging con `git checkout-index` y valida eso; 4 pruebas (incluida la que fallaba con el hook anterior). |

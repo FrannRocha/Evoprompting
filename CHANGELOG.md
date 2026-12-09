@@ -4,6 +4,9 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ## [Unreleased]
 
+### Fixed
+- **El hook de pre-commit valida lo que entra al commit**: antes revisaba la carpeta de trabajo, así que un archivo roto en staging que luego se arreglaba sin `git add` pasaba y el commit llevaba la versión rota. Ahora exporta el staging con `git checkout-index` y valida eso; los mensajes muestran las rutas del proyecto. 4 pruebas nuevas.
+
 ### Changed
 - **"Promt" → "Prompt"** en la barra, el README, el instalador y la regla `--siempre`: era un typo y la barra no decía lo mismo que la línea `📊 Dificultad · Prompt` del chat. `install.sh --siempre` reemplaza la regla vieja por la nueva y `--desinstalar` quita cualquiera de las dos. El archivo `evo-score` no cambia (ya usaba `PROMPT=`).
 

@@ -36,6 +36,25 @@ assert_eq "un EVO roto bloquea el commit" "1" "$code"
 assert_contains "…y dice qué falta" "falta el campo FUENTE" "$out"
 assert_contains "…y cómo saltarlo" "--no-verify" "$out"
 
+assert_contains "…con la ruta del proyecto, no la temporal" "prompt malo.md:1: error" "$out"
+assert_not_contains "…sin la carpeta temporal" "evo-precommit." "$out"
+
+# Lo que cuenta es el staging: arreglar el archivo sin hacer git add no basta.
+printf '%s\n' '<!-- EVO · FILTRO: descarta scams. POR QUÉ: evita reportes. FUENTE: propio. EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->' \
+  > "$proj/prompt malo.md"
+commit "arreglado sin stagear" >/dev/null
+assert_eq "arreglo sin git add → sigue bloqueado" "1" "$?"
+printf '%s\n' '<!-- EVO · FILTRO: descarta scams. POR QUÉ: evita reportes. EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->' \
+  > "$proj/prompt malo.md"
+git -C "$proj" reset -q -- "prompt malo.md"
+printf '%s\n' '<!-- EVO · FILTRO: descarta scams. POR QUÉ: evita reportes. FUENTE: propio. EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->' \
+  > "$proj/staged.md"
+git -C "$proj" add staged.md
+printf '%s\n' '<!-- EVO · ROTO: sin campos -->' > "$proj/staged.md"
+commit "staging bueno, carpeta rota" >/dev/null
+assert_eq "staging bueno aunque la carpeta esté rota → pasa" "0" "$?"
+git -C "$proj" add "prompt malo.md"
+
 out=$(cd "$proj" && EVO_LINT="$WORK/no-existe.py" HOME="$WORK" \
   git -c user.name=Prueba -c user.email=prueba@example.com commit -q -m "sin validador" 2>&1)
 assert_eq "sin validador deja pasar el commit" "0" "$?"
