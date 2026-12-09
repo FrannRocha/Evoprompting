@@ -64,4 +64,14 @@ git -C "$proj" rm -q --cached "prompt bueno.md"
 commit "borrado" >/dev/null
 assert_eq "un commit que solo borra no valida nada" "0" "$?"
 
+# EVO_LINT relativo (a la raíz del proyecto) y un archivo en subcarpeta.
+mkdir -p "$proj/docs" "$proj/herramientas"
+cp "$REPO/tools/evo_lint.py" "$proj/herramientas/"
+printf '%s\n' '<!-- EVO · ROTO: sin campos -->' > "$proj/docs/sub.md"
+git -C "$proj" add docs/sub.md
+out=$(cd "$proj" && EVO_LINT=herramientas/evo_lint.py HOME="$WORK" \
+  git -c user.name=Prueba -c user.email=prueba@example.com commit -q -m "subcarpeta" 2>&1)
+assert_eq "EVO_LINT relativo + subcarpeta → bloquea" "1" "$?"
+assert_contains "…con la ruta relativa al proyecto" "docs/sub.md:1: error" "$out"
+
 finish

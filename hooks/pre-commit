@@ -46,14 +46,16 @@ files=()
 for file in "${names[@]}"; do
   # Solo archivos regulares (no enlaces simbólicos ni submódulos).
   if [ -f "$tmp/$file" ] && [ ! -L "$tmp/$file" ]; then
-    files+=("$tmp/$file")
+    files+=("$file")
   fi
 done
 [ "${#files[@]}" -eq 0 ] && exit 0
 
-if ! out=$("$python" "$lint" -q "${files[@]}" 2>&1); then
-  # Muestra las rutas como las ve el usuario, sin la carpeta temporal.
-  printf '%s\n' "${out//"$tmp/"/}" >&2
+# Corre desde la carpeta temporal con rutas relativas: los mensajes salen con la ruta del proyecto
+# (recortar la carpeta del texto no sirve en Windows, donde Python la ve como C:\...\Temp\...).
+case $lint in /* | [A-Za-z]:*) ;; *) lint="$PWD/$lint" ;; esac  # absoluta (Unix o C:/…) o relativa
+if ! out=$(cd "$tmp" && "$python" "$lint" -q -- "${files[@]}" 2>&1); then
+  printf '%s\n' "$out" >&2
   echo "" >&2
   echo "✗ Hay comentarios EVO con errores en lo que vas a commitear. Corrígelos (y haz git add),"  >&2
   echo "  o usa 'git commit --no-verify' para saltar la validación." >&2
