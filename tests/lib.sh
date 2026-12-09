@@ -17,7 +17,8 @@ new_home() {
 }
 
 # Quita los códigos de color ANSI.
-strip_ansi() { sed 's/\x1b\[[0-9;]*m//g'; }
+ESC="$(printf '\033')"
+strip_ansi() { sed "s/${ESC}\[[0-9;]*m//g"; }  # sin \x1b: el sed de macOS no lo entiende
 
 ok() { PASS=$((PASS + 1)); printf '  ✓ %s\n' "$1"; }
 ko() { FAIL=$((FAIL + 1)); printf '  ✗ %s\n' "$1"; [ -n "${2:-}" ] && printf '      %s\n' "$2"; }

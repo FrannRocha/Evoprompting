@@ -1,5 +1,7 @@
 # Evoprompting
 
+[![CI](https://github.com/FrannRocha/Evoprompting/actions/workflows/ci.yml/badge.svg)](https://github.com/FrannRocha/Evoprompting/actions/workflows/ci.yml)
+
 > Los prompts evolucionan como el código: se comentan, se depuran por partes y aprenden de cada error.
 
 **El problema:** cuando usas IA, el primer resultado te da ~70% del trabajo en 10–15 minutos. El otro 30% lo consigues iterando a ciegas y te toma días — el ahorro de tiempo se evapora, o recortas calidad para no iterar.
@@ -208,6 +210,18 @@ R: Sí. La metodología es agnóstica — solo adapta la sintaxis de comentario 
 
 **P: ¿Y si mi prompt es una sola línea?**
 R: Una línea todavía es un bloque. Comenta debajo. Si es *muy* chica, quizá un archivo compañero `.evo.md` sea más limpio.
+
+## Desarrollo
+
+Todo corre con bash y Python 3, sin instalar nada:
+
+```bash
+bash tests/run.sh                                # pruebas de statusline.sh, install.sh y evo_lint.py
+python3 tools/evo_lint.py --estricto .           # el repo se audita a sí mismo
+python3 tools/evo_lint.py --secciones SKILL.md   # cada sección de la skill lleva su EVO
+```
+
+GitHub Actions corre lo mismo en cada push (Linux y macOS, más shellcheck). Detalles en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licencia
 

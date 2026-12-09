@@ -25,7 +25,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 - [x] **H1 · Validador EVO sin depender de Claude** (`tools/evo_lint.py`): revisa que cada comentario EVO tenga los 5 campos en orden, `CAMBIOS` fechado y `EFECTIVIDAD` presente; también valida el frontmatter de `SKILL.md` (YAML válido, `name`, `description` ≤ 1024). Es el modo `auditar` como CLI.
 - [x] **H2 · Pruebas automatizadas** de `statusline.sh`, `install.sh` y el validador (bash puro + Python estándar, sin dependencias).
-- [ ] **H3 · CI en GitHub Actions**: shellcheck + pruebas + validador sobre `SKILL.md` (el repo se audita a sí mismo).
+- [x] **H3 · CI en GitHub Actions**: shellcheck + pruebas + validador sobre `SKILL.md` (el repo se audita a sí mismo).
 - [ ] **H4 · Hook de pre-commit opcional** que corre el validador sobre los archivos en staging.
 
 ## Experiencia de uso
@@ -58,3 +58,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | H1 | `tools/evo_lint.py`: campos, orden, etiqueta, fechas, VIBE, frontmatter, `--secciones`. Detecta los dos bugs originales del frontmatter y el error de `example.md` (D3). |
 | 2026-12-09 | D1, D2, D3 | Typo del README, `import re` en el Ejemplo 3 y `CAMBIOS` del Ejemplo 10. `evo_lint.py .` queda en 0 errores y 0 avisos. |
 | 2026-12-09 | H2 | `tests/`: 19 + 31 + 35 pruebas sin dependencias; `bash tests/run.sh` las corre todas. |
+| 2026-12-09 | H3 | CI: pruebas en ubuntu + macOS, validador estricto, `--secciones` y shellcheck; insignia y sección "Desarrollo" en el README. |
