@@ -2,6 +2,11 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [Unreleased]
+
+### Added
+- **`evo_lint.py --arreglar`**: el modo `arreglar` para lo mecánico, sin Claude. Migra `VIBE` → `EVO` con su línea fechada en `CAMBIOS`, quita el `ninguno` que quedó junto a una fecha y completa `EFECTIVIDAD: sin medir` / `CAMBIOS: ninguno` cuando faltan al final. Muestra el diff y solo escribe con `--escribir` (el mismo gate que `SKILL.md` §11). No toca comentarios de varias líneas ni lo que pide criterio; respeta los pragmas `evo-lint: ignore` y conserva los fines de línea CRLF. 11 pruebas nuevas. `SKILL.md` §11 lo usa en el modo `arreglar`.
+
 ## [2.3.0] — 2026-12-09
 
 ### Fixed
@@ -102,6 +107,6 @@ Extraída de una regla de proyecto para ser portátil y agnóstica del lenguaje.
 
 ## Planes futuros
 
-- [ ] CLI autónomo para auditar/arreglar sin depender de Claude — `auditar` ya existe (`tools/evo_lint.py`, 2.3.0); falta `arreglar`.
+- [x] CLI autónomo para auditar/arreglar sin depender de Claude: `tools/evo_lint.py` audita (2.3.0) y hace los arreglos mecánicos con `--arreglar` (siguiente versión); lo que pide criterio sigue siendo trabajo del modelo.
 - [x] Validador de formato EVO en CI/CD (2.3.0).
 - [x] Integración con sistemas de control de versiones: hook de pre-commit (2.3.0).

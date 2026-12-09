@@ -167,6 +167,78 @@ class Frontmatter(unittest.TestCase):
                 sys.modules["yaml"] = saved
 
 
+def fix(text, name="prompt.md"):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, name)
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        original, fixed, notes = evo_lint.fix_file(path, today=TODAY)
+    return fixed, notes
+
+
+class Arreglar(unittest.TestCase):
+    def test_vibe_con_ninguno(self):
+        fixed, notes = fix(OK.replace("EVO", "VIBE"))
+        self.assertEqual(fixed, OK.replace("CAMBIOS: ninguno.",
+                                           "CAMBIOS: 2026-12-09 → tag VIBE→EVO (migración del formato v1)."))
+        self.assertEqual(len(notes), 1)
+
+    def test_vibe_con_historial(self):
+        text = OK.replace("EVO", "VIBE").replace("ninguno.", "2026-06-27 → creado.")
+        fixed, _ = fix(text)
+        self.assertIn("CAMBIOS: 2026-06-27 → creado. 2026-12-09 → tag VIBE→EVO", fixed)
+        self.assertTrue(fixed.startswith("<!-- EVO · FILTRO:"))
+
+    def test_quita_ninguno_junto_a_fecha(self):
+        fixed, _ = fix(OK.replace("ninguno.", "ninguno → 2026-07-02 → casual."))
+        self.assertIn("CAMBIOS: 2026-07-02 → casual.", fixed)
+
+    def test_completa_campos_finales(self):
+        fixed, _ = fix("<!-- EVO · CORTO: algo. POR QUÉ: razón. FUENTE: propio. -->")
+        self.assertEqual(fixed, "<!-- EVO · CORTO: algo. POR QUÉ: razón. FUENTE: propio. "
+                                "EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->")
+        fixed, _ = fix("<!-- EVO · X: algo. POR QUÉ: r. FUENTE: p. CAMBIOS: ninguno. -->")
+        self.assertIn("FUENTE: p. EFECTIVIDAD: sin medir. CAMBIOS: ninguno.", fixed)
+        fixed, _ = fix("# EVO · X: algo. POR QUÉ: r. FUENTE: p. EFECTIVIDAD: sin medir", name="a.py")
+        self.assertEqual(fixed, "# EVO · X: algo. POR QUÉ: r. FUENTE: p. EFECTIVIDAD: sin medir. CAMBIOS: ninguno.")
+
+    def test_el_resultado_pasa_el_validador(self):
+        text = "\n".join([
+            OK.replace("EVO", "VIBE"),
+            OK.replace("ninguno.", "ninguno → 2026-07-02 → x."),
+            "<!-- EVO · CORTO: algo. POR QUÉ: razón. FUENTE: propio. -->",
+        ])
+        fixed, notes = fix(text)
+        self.assertEqual(len(notes), 3)
+        self.assertEqual(lint(fixed)[0], [])
+
+    def test_no_toca_lo_que_pide_criterio(self):
+        text = "<!-- EVO · SINFUENTE: algo. POR QUÉ: razón. -->"
+        self.assertEqual(fix(text), (text, []))
+
+    def test_no_toca_comentarios_de_varias_lineas(self):
+        text = "<!-- VIBE · MULTI: abarca\nvarias. POR QUÉ: z. FUENTE: y. EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->"
+        self.assertEqual(fix(text), (text, []))
+        text = "# VIBE · MULTI: abarca\n# varias. POR QUÉ: z. FUENTE: y. EFECTIVIDAD: sin medir. CAMBIOS: ninguno."
+        self.assertEqual(fix(text, name="a.py"), (text, []))
+
+    def test_idempotente(self):
+        once, _ = fix(OK.replace("EVO", "VIBE"))
+        self.assertEqual(fix(once), (once, []))
+
+    def test_conserva_crlf_y_el_resto_de_la_linea(self):
+        text = "x = 1  # VIBE · CALC: suma. POR QUÉ: z. FUENTE: y. EFECTIVIDAD: sin medir. CAMBIOS: ninguno.\r\ny = 2\r\n"
+        fixed, _ = fix(text, name="a.py")
+        self.assertTrue(fixed.startswith("x = 1  # EVO · CALC:"))
+        self.assertTrue(fixed.endswith("(migración del formato v1).\r\ny = 2\r\n"))
+
+    def test_respeta_los_pragmas(self):
+        text = OK.replace("EVO", "VIBE").replace(" -->", " evo-lint: ignore -->")
+        self.assertEqual(fix(text), (text, []))
+        text = "<!-- evo-lint: ignore-file -->\n" + OK.replace("EVO", "VIBE")
+        self.assertEqual(fix(text), (text, []))
+
+
 class Cli(unittest.TestCase):
     def run_cli(self, *args):
         out, err = io.StringIO(), io.StringIO()
@@ -194,6 +266,25 @@ class Cli(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("mal.md:1: error", out)
             self.assertEqual(self.run_cli(os.path.join(tmp, "no-existe"))[0], 2)
+
+    def test_arreglar_muestra_diff_y_solo_escribe_con_escribir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "p.md")
+            text = OK.replace("EVO", "VIBE")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            code, out, err = self.run_cli("--arreglar", path)
+            self.assertEqual(code, 0)
+            self.assertIn("+<!-- EVO · FILTRO:", out)
+            self.assertIn("--escribir", err)
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(f.read(), text)
+            code, _, err = self.run_cli("--arreglar", "--escribir", path)
+            self.assertEqual(code, 0)
+            with open(path, encoding="utf-8") as f:
+                self.assertTrue(f.read().startswith("<!-- EVO · FILTRO:"))
+            self.assertIn("Nada que arreglar", self.run_cli("--arreglar", path)[2])
+            self.assertEqual(self.run_cli("--escribir", path)[0], 2)
 
     def test_el_repo_pasa_su_propio_validador(self):
         repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")

@@ -98,7 +98,15 @@ SKILL.md:42: error: [FILTRO] falta el campo FUENTE
 prompts/agente.md:7: aviso: tag VIBE (v1): migrar a EVO al editar este bloque, sin borrar su historial
 ```
 
-Sale con código 1 si hay errores (`--estricto` cuenta también los avisos), así que sirve en CI. Una línea con `evo-lint: ignore` se salta; un archivo con `evo-lint: ignore-file` en sus primeras 5 líneas, también.
+Sale con código 1 si hay errores (`--estricto` cuenta también los avisos), así que sirve en CI.
+
+`--arreglar` es el modo `arreglar` para lo mecánico: migra `VIBE` → `EVO` con su línea fechada en `CAMBIOS`, quita el `ninguno` que quedó junto a una fecha y completa `EFECTIVIDAD: sin medir` / `CAMBIOS: ninguno` cuando faltan al final. Primero muestra el diff sin tocar nada; con `--escribir` lo aplica. Lo que pide criterio (un `POR QUÉ` o una `FUENTE` faltantes) lo sigue reportando el validador para que lo completes tú o Claude.
+
+```bash
+python3 ~/.claude/skills/evoprompting/tools/evo_lint.py --arreglar prompts/             # ver el diff
+python3 ~/.claude/skills/evoprompting/tools/evo_lint.py --arreglar --escribir prompts/  # aplicarlo
+```
+ Una línea con `evo-lint: ignore` se salta; un archivo con `evo-lint: ignore-file` en sus primeras 5 líneas, también.
 
 Para validar en cada commit de un proyecto, copia el hook de pre-commit (desde la raíz del proyecto):
 

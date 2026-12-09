@@ -14,6 +14,11 @@ Opciones:
                   (en ella o en sus subsecciones).
     --estricto    trata las advertencias como errores.
     -q, --quieto  no imprime el resumen final.
+    --arreglar    muestra (como diff) los arreglos mecánicos que haría, sin escribir nada:
+                  migrar VIBE → EVO con su línea fechada en CAMBIOS, quitar el "ninguno" que
+                  quedó junto a una fecha y completar EFECTIVIDAD/CAMBIOS cuando faltan.
+                  Lo que pide criterio (un POR QUÉ o una FUENTE faltantes) solo se reporta.
+    --escribir    con --arreglar, aplica esos arreglos a los archivos.
 
 Un comentario cuenta si va al inicio de la línea o justo después de abrir un comentario
 (`<!--`, `#`, `//`, `--`, `/*`, `{/*`); las menciones en prosa o en `código` se ignoran, igual que
@@ -26,6 +31,7 @@ Código de salida: 0 sin errores, 1 con errores, 2 por uso incorrecto.
 
 import argparse
 import datetime
+import difflib
 import os
 import re
 import sys
@@ -301,6 +307,106 @@ def lint_file(path, sections=False, today=None):
     return findings, count
 
 
+# EVO · ARREGLAR: arreglos mecánicos del modo `arreglar` (VIBE→EVO, "ninguno" junto a fechas, EFECTIVIDAD/CAMBIOS faltantes al final), con diff y escritura solo con --escribir. POR QUÉ: son correcciones que no piden criterio y repetirlas a mano en cada archivo es justo la fricción que Evoprompting quiere quitar; el gate replica el de `arreglar` en SKILL.md §11 (mostrar diff, confirmar antes de escribir). Solo toca comentarios de una línea: en uno de varias líneas, reescribir a ciegas podría romper el formato. FUENTE: planes futuros del CHANGELOG ("CLI para auditar/arreglar sin depender de Claude"). EFECTIVIDAD: sin medir. CAMBIOS: 2026-12-09 → creado.
+CLOSERS = {"<!--": "-->", "/*": "*/", "{/*": "*/"}
+
+
+def comment_span(lines, index, match):
+    """(inicio, fin) del comentario de una sola línea que empieza en match, o None si abarca varias."""
+    line = lines[index]
+    before = line[:match.start()].rstrip()
+    opener = next((o for o in ("{/*", "<!--", "/*") if before.endswith(o)), None)
+    if opener:
+        end = line.find(CLOSERS[opener], match.end())
+        return (match.start(), end) if end != -1 else None
+    prefix = next((p for p in LINE_PREFIXES if before.endswith(p)), None)
+    if prefix and index + 1 < len(lines):
+        nxt = lines[index + 1].strip()
+        if nxt.startswith(prefix) and not CANDIDATE_RE.search(nxt):
+            return None
+    return (match.start(), len(line))
+
+
+def fix_comment(segment, today):
+    """Aplica los arreglos mecánicos a un comentario de una línea. Devuelve (texto, descripciones)."""
+    body = segment.rstrip()
+    tail = segment[len(body):]
+    notes = []
+    match = CANDIDATE_RE.match(body)
+    label = match.group(2).strip()
+
+    def find(field, text):
+        return re.search(r"(?<![%s])%s:" % (UPPER, re.escape(field)), text)
+
+    # "ninguno" que quedó delante de la primera fecha.
+    cambios = find("CAMBIOS", body)
+    if cambios:
+        value = body[cambios.end():]
+        cleaned = re.sub(r"^(\s*)ninguno[\s.;,]*(?:→\s*)?(?=\d{4}-\d{2}-\d{2})", r"\1", value, flags=re.I)
+        if cleaned != value:
+            body = body[:cambios.end()] + cleaned
+            notes.append("[%s] quitado \"ninguno\" junto a una fecha en CAMBIOS" % label)
+
+    # EFECTIVIDAD y CAMBIOS faltantes (solo si los campos presentes ya están en orden).
+    if all(find(f, body) for f in ("POR QUÉ", "FUENTE")):
+        efectividad, cambios = find("EFECTIVIDAD", body), find("CAMBIOS", body)
+        sep = "" if body.endswith((".", "·")) else "."
+        if not efectividad and not cambios:
+            body += "%s EFECTIVIDAD: sin medir. CAMBIOS: ninguno." % sep
+            notes.append("[%s] agregados EFECTIVIDAD: sin medir y CAMBIOS: ninguno" % label)
+        elif not efectividad and cambios:
+            body = body[:cambios.start()] + "EFECTIVIDAD: sin medir. " + body[cambios.start():]
+            notes.append("[%s] agregado EFECTIVIDAD: sin medir" % label)
+        elif efectividad and not cambios and efectividad.start() > find("FUENTE", body).start():
+            body += "%s CAMBIOS: ninguno." % sep
+            notes.append("[%s] agregado CAMBIOS: ninguno" % label)
+
+    # Migración VIBE → EVO con su línea fechada.
+    if match.group(1) == "VIBE":
+        body = "EVO" + body[len("VIBE"):]
+        line = "%s → tag VIBE→EVO (migración del formato v1)." % today.isoformat()
+        cambios = find("CAMBIOS", body)
+        if cambios:
+            value = body[cambios.end():].strip()
+            if value.lower().rstrip(" .;,") == "ninguno":
+                body = body[:cambios.end()] + " " + line
+            else:
+                sep = "" if value.endswith(".") else "."
+                body = body.rstrip() + "%s %s" % (sep, line)
+        notes.append("[%s] tag VIBE → EVO, con su línea en CAMBIOS" % label)
+    return body + tail, notes
+
+
+def fix_file(path, today=None):
+    """Devuelve (texto original, texto arreglado, descripciones) sin escribir nada."""
+    today = today or datetime.date.today()
+    with open(path, encoding="utf-8", newline="") as f:
+        original = f.read()
+    lines = original.split("\n")
+    if any(IGNORE_FILE_PRAGMA in line for line in lines[:5]):
+        return original, original, []
+    notes = []
+    for i, line in enumerate(lines):
+        if IGNORE_PRAGMA in line:
+            continue
+        for match in reversed(list(CANDIDATE_RE.finditer(line))):
+            before = line[:match.start()].rstrip()
+            if before and not before.endswith(OPENERS):
+                continue
+            label, _ = check_comment(comment_text(lines, i, match.start()), path, i + 1, today)
+            if label is None:
+                continue
+            span = comment_span(lines, i, match)
+            if span is None:
+                continue
+            fixed, found = fix_comment(line[span[0]:span[1]], today)
+            if found:
+                line = line[:span[0]] + fixed + line[span[1]:]
+                notes.extend("%s:%d: %s" % (path, i + 1, n) for n in found)
+        lines[i] = line
+    return original, "\n".join(lines), notes
+
+
 def iter_files(targets):
     for target in targets:
         if os.path.isdir(target):
@@ -312,6 +418,38 @@ def iter_files(targets):
                         yield os.path.join(root, name)
         else:
             yield target
+
+
+def run_fix(args):
+    changed = 0
+    total = 0
+    for path in iter_files(args.paths):
+        try:
+            original, fixed, notes = fix_file(path)
+        except UnicodeDecodeError:
+            continue
+        if not notes:
+            continue
+        changed += 1
+        total += len(notes)
+        for note in notes:
+            print(note, file=sys.stderr)
+        if args.escribir:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(fixed)
+        else:
+            sys.stdout.writelines(difflib.unified_diff(
+                original.splitlines(True), fixed.splitlines(True), path, path + " (arreglado)"))
+    if not args.quieto:
+        if not total:
+            print("Nada que arreglar de forma mecánica.", file=sys.stderr)
+        elif args.escribir:
+            print("✓ %d arreglo(s) escritos en %d archivo(s). Corre el validador para ver lo que pide criterio."
+                  % (total, changed), file=sys.stderr)
+        else:
+            print("%d arreglo(s) en %d archivo(s). Revisa el diff y vuelve a correr con --escribir para aplicarlos."
+                  % (total, changed), file=sys.stderr)
+    return 0
 
 
 def main(argv=None):
@@ -327,11 +465,18 @@ def main(argv=None):
                         help="en Markdown, exige un comentario EVO por sección ##")
     parser.add_argument("--estricto", action="store_true", help="las advertencias cuentan como errores")
     parser.add_argument("-q", "--quieto", action="store_true", help="sin resumen final")
+    parser.add_argument("--arreglar", action="store_true",
+                        help="muestra como diff los arreglos mecánicos, sin escribir")
+    parser.add_argument("--escribir", action="store_true", help="con --arreglar, aplica los arreglos")
     args = parser.parse_args(argv)
 
     missing = [p for p in args.paths if not os.path.exists(p)]
     if missing:
         parser.error("no existe: %s" % ", ".join(missing))
+    if args.escribir and not args.arreglar:
+        parser.error("--escribir solo va con --arreglar")
+    if args.arreglar:
+        return run_fix(args)
 
     all_findings = []
     total = 0

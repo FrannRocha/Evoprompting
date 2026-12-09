@@ -28,7 +28,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 - [x] **H3 · CI en GitHub Actions**: shellcheck + pruebas + validador sobre `SKILL.md` (el repo se audita a sí mismo).
 - [x] **H4 · Hook de pre-commit opcional** que corre el validador sobre los archivos en staging.
 
-- [ ] **H5 · `arreglar` sin Claude.** El CLI solo audita. Hay arreglos mecánicos seguros que no necesitan criterio: migrar `VIBE` → `EVO` con su línea fechada en `CAMBIOS`, quitar el `ninguno` que quedó junto a una fecha, completar `EFECTIVIDAD: sin medir` / `CAMBIOS: ninguno` cuando faltan al final. Debe mostrar el diff y escribir solo con confirmación explícita (el mismo gate que `arreglar` en `SKILL.md` §11).
+- [x] **H5 · `arreglar` sin Claude.** El CLI solo audita. Hay arreglos mecánicos seguros que no necesitan criterio: migrar `VIBE` → `EVO` con su línea fechada en `CAMBIOS`, quitar el `ninguno` que quedó junto a una fecha, completar `EFECTIVIDAD: sin medir` / `CAMBIOS: ninguno` cuando faltan al final. Debe mostrar el diff y escribir solo con confirmación explícita (el mismo gate que `arreglar` en `SKILL.md` §11).
 
 ## Experiencia de uso
 
@@ -79,3 +79,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | E1 | Ejemplo 8 con la línea de calificación, la nota de Prompt y el consejo de mejora. |
 | 2026-12-09 | U4 | Sección "Actualizar" en el README. |
 | 2026-12-09 | V1 | CHANGELOG cerrado como `[2.3.0] — 2026-12-09` (Fixed / Changed / Added / Rationale); planes futuros actualizados. Corregida una afirmación no verificada ("claude.ai rechaza la subida") en C2 y en el CHANGELOG. |
+| 2026-12-09 | H5 | `evo_lint.py --arreglar [--escribir]` + 11 pruebas; README y `SKILL.md` §11 actualizados. |
