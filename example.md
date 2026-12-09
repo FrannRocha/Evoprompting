@@ -94,10 +94,14 @@ CREATE INDEX idx_jobs_skill_id ON jobs(skill_id);
 
 Petición del usuario: *"arréglame el servidor de correo, está caído"*
 
-Salida esperada del modo `evaluar`:
+Salida esperada del modo `evaluar` (abre con la línea de calificación de `SKILL.md` §6.1):
+
+**📊 Dificultad: 8/10 · Prompt: 3/10**
 
 ```
-Dificultad: 8/10 — no sé qué servidor es, no hay logs a la vista, y no tengo acceso a la máquina.
+Dificultad 8/10 — no sé qué servidor es, no hay logs a la vista, y no tengo acceso a la máquina.
+Prompt 3/10 — dice qué falla pero no dónde, desde cuándo ni con qué software.
+Para la próxima: "el servidor de correo (Postfix en Ubuntu 22.04, VPS de X) no envía desde ayer a las 18:00; este es el log" — con eso la dificultad baja a 4.
 Recursos en esta sesión: sin MCP del servidor; hay control de navegador; sin control remoto (habría que pedirlo).
 Vía de ejecución: no hay MCP → pediré control remoto del equipo; si buscas del lado del error, delego la búsqueda web a GPT desde el navegador.
 Cooperación: necesito 3 datos al 100%: (1) sistema operativo y software de correo, (2) desde cuándo falla, (3) acceso o control remoto. Sin el punto 3 la dificultad sube a 10.
