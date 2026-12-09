@@ -35,6 +35,14 @@ bash ~/.claude/skills/evoprompting/install.sh --siempre
 
 Agrega una regla global para que Claude califique cada tarea (dificultad + calidad de tu prompt) y actualice la barra siempre — y cuando tu prompt salga flojo (≤ 6), te dice en una línea cómo plantearlo mejor la próxima vez. Útil para iterar mejor en cualquier proyecto.
 
+### Desinstalar
+
+```bash
+bash ~/.claude/skills/evoprompting/install.sh --desinstalar
+```
+
+Quita la barra de tu `settings.json` (solo si es la de Evoprompting), la regla `--siempre` de `~/.claude/CLAUDE.md` y la calificación guardada. Antes de tocar cada archivo deja un respaldo `*.evoprompting.bak`. La carpeta clonada no se borra: elimínala tú si ya no la quieres. `bash install.sh --help` muestra todas las opciones.
+
 ### Solo la skill, sin barra
 
 Clona el repo a `~/.claude/skills/evoprompting` (primer comando de arriba) y no corras `install.sh`. Invócala con `/evoprompting`.

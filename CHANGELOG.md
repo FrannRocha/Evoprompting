@@ -13,6 +13,8 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ### Added
 - **`.gitattributes`** que fija fin de línea LF: al clonar en Windows con `core.autocrlf=true`, los `.sh` ya no quedan en CRLF (bash fallaba con `$'\r': command not found`).
+- **`install.sh --desinstalar`**: quita la statusLine de Evoprompting (no toca una ajena), la regla `--siempre` de `~/.claude/CLAUDE.md` y `~/.claude/evo-score`, con respaldo `*.evoprompting.bak` de cada archivo editado.
+- **`install.sh --help`** y validación de opciones: una opción desconocida o `--siempre` junto con `--desinstalar` ahora se rechazan con código 2 en vez de ignorarse en silencio.
 - **`install.sh` usa `jq` si no hay `python3`** para configurar la barra; antes, sin Python, solo daba instrucciones manuales.
 
 ## [2.2.1] — 2026-07-02
