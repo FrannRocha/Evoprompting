@@ -4,6 +4,8 @@ Bitácora de mejoras del repo: qué se encontró, por qué importa y su estado. 
 
 Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (no se toca sin confirmar).
 
+**Estado al 2026-12-09:** hechas las 27 mejoras que no dependen del autor (versión 2.3.0 y el modo `--arreglar` en `[Unreleased]`); quedan 3 decisiones del autor (A1–A3). Pruebas: `bash tests/run.sh` (24 + 33 + 7 + 48). La CI pasa en Linux, macOS y Windows.
+
 ## Críticas (rompen algo hoy)
 
 - [x] **C1 · Frontmatter de `SKILL.md` es YAML inválido.** La descripción no lleva comillas y contiene `: ` (p. ej. "anotar es automático: cada bloque…"), lo que un parser YAML estricto rechaza (`mapping values are not allowed here`). Según el cargador, la skill no se registra o pierde la descripción con la que se activa.
@@ -53,8 +55,8 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 ## Requieren decisión del autor
 
 - [~] **A1 · "Promt" vs "Prompt".** La barra dice `Promt` y el chat dice `Prompt`. Parece typo (el proyecto ya corrigió "Evopromting"), pero se usa de forma deliberada en README, CHANGELOG e instalador; no se cambia sin confirmación.
-- [~] **A3 · `description` de 947 caracteres vs. 200 en claude.ai.** La especificación de Agent Skills y la documentación para desarrolladores de Claude permiten 1024, pero el artículo de ayuda de claude.ai ("How to create custom skills") dice 200 máximo. No se sabe cuál aplica la subida; acortarla a 200 perdería detalle con el que Claude decide cuándo activar la skill. `tools/empaquetar.py` avisa; decidir si se acorta.
 - [~] **A2 · `CONTRIBUTING.md` dice "contáctame en LinkedIn"** sin enlace. Falta la URL real.
+- [~] **A3 · `description` de 947 caracteres vs. 200 en claude.ai.** La especificación de Agent Skills y la documentación para desarrolladores de Claude permiten 1024, pero el artículo de ayuda de claude.ai ("How to create custom skills") dice 200 máximo. No se sabe cuál aplica la subida; acortarla a 200 perdería detalle con el que Claude decide cuándo activar la skill. `tools/empaquetar.py` avisa; decidir si se acorta.
 
 ## Registro
 
