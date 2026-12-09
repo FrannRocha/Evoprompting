@@ -31,6 +31,13 @@ assert_eq "ruta de Windows con barra final" "proj" "$(bar 'DF=3\n' '{"workspace"
 assert_eq "ruta con barra final" "proj" "$(bar 'DF=3\n' '{"workspace":{"current_dir":"/home/u/proj/"}}' | cut -d' ' -f1)"
 assert_eq "raíz" "/" "$(bar 'DF=3\n' '{"workspace":{"current_dir":"/"}}' | cut -d' ' -f1)"
 
+# El JSON escapa " y \ dentro de las rutas: hay que decodificarlos, no cortar en la primera comilla.
+assert_eq "comillas en el nombre" 'mi "proj"  DF 3/10  Prompt —' "$(bar 'DF=3\n' '{"workspace":{"current_dir":"/home/u/mi \"proj\""}}')"
+assert_eq "Windows con comillas" 'a"b  DF 3/10  Prompt —' "$(bar 'DF=3\n' '{"workspace":{"current_dir":"C:\\Users\\a\"b"},"cwd":"C:\\x"}')"
+assert_eq "\\ justo antes de la comilla de cierre" "proj" "$(bar 'DF=3\n' '{"workspace":{"current_dir":"C:\\proj\\"},"model":{"id":"x"}}' | cut -d' ' -f1)"
+assert_eq "sin current_dir usa cwd" "solo-cwd" "$(bar 'DF=3\n' '{"cwd":"/x/solo-cwd"}' | cut -d' ' -f1)"
+assert_eq "JSON en varias líneas" "multi" "$(bar 'DF=3\n' $'{\n  "workspace": {\n    "current_dir": "/x/multi"\n  }\n}' | cut -d' ' -f1)"
+
 out=$(cd "$WORK" && printf '' | EVO_SCORE_FILE="$SCORE" bash "$REPO/statusline.sh" | strip_ansi)
 assert_contains "sin JSON usa la carpeta actual" "$(basename "$WORK")" "$out"
 

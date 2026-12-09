@@ -49,6 +49,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 - [x] **S1 · La skill ordena escribir `~/.claude/evo-score` en cualquier entorno.** En claude.ai o en otra herramienta no hay `~/.claude` ni barra: la instrucción gasta una llamada a herramientas o falla. Debe aplicar solo cuando hay sistema de archivos local (Claude Code).
 - [x] **W1 · Windows no se prueba.** Claude Code en Windows corre la statusLine con Git Bash, pero la CI solo cubre Linux y macOS.
 - [x] **E1 · `example.md` Ejemplo 8 no sigue §6.1.** La salida de `evaluar` no abría con la línea `📊 Dificultad · Prompt` ni traía el consejo para la próxima iteración (Prompt ≤ 6).
+- [x] **U5 · La barra se corta con comillas en el nombre de la carpeta.** El JSON de Claude Code escapa `"` y `\` (`"mi \"proj\""`) y `statusline.sh` cortaba el valor en la primera comilla. Tampoco usaba `cwd` si faltaba `workspace.current_dir`. Se resuelve con `sed` (sin depender de `jq`, que no siempre está, sobre todo en Windows).
 - [x] **U4 · El README no dice cómo actualizar.** Quien instaló antes necesita `git pull` y volver a correr `install.sh` para recibir, por ejemplo, la ruta entre comillas.
 - [x] **V1 · Cerrar la versión 2.3.0.** Todo lo de esta ronda está en `[Unreleased]`; falta fecharlo y numerarlo.
 
@@ -93,3 +94,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | H6 | El hook exporta el staging con `git checkout-index` y valida eso; 4 pruebas (incluida la que fallaba con el hook anterior). |
 | 2026-12-09 | H8 | El hook corre el validador dentro de la carpeta temporal con rutas relativas; `EVO_LINT` relativo o `C:/…` se resuelve antes. Prueba nueva con subcarpeta. |
 | 2026-12-09 | H7 | `evo_lint.py --formato github`, `action.yml` (composite; entradas por variables de entorno, sin interpolarlas en el script), `.pre-commit-hooks.yaml` (probado con `pre-commit try-repo`) y la CI del repo usando su propia Action. |
+| 2026-12-09 | U5 | `statusline.sh` decodifica `\"` y `\\` del JSON y cae a `cwd`; 5 pruebas (3 fallaban con la versión anterior). |

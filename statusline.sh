@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
 # Evoprompting statusline para Claude Code — muestra DF (dificultad de la tarea)
 # y Prompt (calidad de tu petición) integrados en la barra nativa, leyendo ~/.claude/evo-score.
-# EVO · STATUSLINE: pinta "carpeta  DF N/10  Prompt M/10" en la barra de Claude Code, con color por rango (DF alto = rojo; Prompt alto = verde). POR QUÉ: Francisco quería la calificación integrada a la UI como los contadores +/− de GitHub, no solo en el chat; la statusLine es el único punto de extensión visual que Claude Code ofrece. FUENTE: docs de statusLine de Claude Code + Francisco 2026-07-02. EFECTIVIDAD: sin medir. CAMBIOS: 2026-12-09 → solo acepta notas 1–10 (antes pintaba "15/10") y corta el nombre de la carpeta también por "\" (antes, con rutas de Windows, mostraba la ruta completa). 2026-12-09(2) → la nota se atenúa (gris, sin color de rango) cuando evo-score tiene más de EVO_SCORE_MAX_AGE_MIN minutos (720 por defecto): el archivo es global y, al abrir otro proyecto, una nota vieja parecía de la tarea actual. 2026-12-09(3) → etiqueta "Promt" → "Prompt": era un typo y no coincidía con la línea "📊 Dificultad · Prompt" del chat.
+# EVO · STATUSLINE: pinta "carpeta  DF N/10  Prompt M/10" en la barra de Claude Code, con color por rango (DF alto = rojo; Prompt alto = verde). POR QUÉ: Francisco quería la calificación integrada a la UI como los contadores +/− de GitHub, no solo en el chat; la statusLine es el único punto de extensión visual que Claude Code ofrece. FUENTE: docs de statusLine de Claude Code + Francisco 2026-07-02. EFECTIVIDAD: sin medir. CAMBIOS: 2026-12-09 → solo acepta notas 1–10 (antes pintaba "15/10") y corta el nombre de la carpeta también por "\" (antes, con rutas de Windows, mostraba la ruta completa). 2026-12-09(2) → la nota se atenúa (gris, sin color de rango) cuando evo-score tiene más de EVO_SCORE_MAX_AGE_MIN minutos (720 por defecto): el archivo es global y, al abrir otro proyecto, una nota vieja parecía de la tarea actual. 2026-12-09(3) → etiqueta "Promt" → "Prompt": era un typo y no coincidía con la línea "📊 Dificultad · Prompt" del chat. 2026-12-09(4) → lee bien carpetas con comillas o "\" en el nombre (el JSON las escapa y el sed se cortaba en la primera comilla) y usa "cwd" si falta workspace.current_dir.
 
 input=$(cat 2>/dev/null)
-dir=$(printf '%s' "$input" | sed -n 's/.*"current_dir"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)
+# Valor de texto de una clave del JSON, sin jq: respeta las comillas escapadas (\") y decodifica \\ y \".
+# (Las dos sustituciones en ese orden son correctas: en JSON válido una "\" decodificada nunca va seguida de comillas.)
+json_value() {
+  printf '%s' "$input" \
+    | sed -n -E 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p' \
+    | head -n1 | sed -e 's/\\\\/\\/g' -e 's/\\"/"/g'
+}
+dir=$(json_value current_dir)
+[ -n "$dir" ] || dir=$(json_value cwd)
 [ -n "$dir" ] || dir=$PWD
-# Nombre de la carpeta: corta por "/" y por "\" (rutas de Windows llegan como C:\\Users\\…).
+# Nombre de la carpeta: corta por "/" y por "\" (rutas de Windows: C:\Users\…).
 name=$dir
 while :; do
   case $name in
