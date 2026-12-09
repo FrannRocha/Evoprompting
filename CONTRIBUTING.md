@@ -45,7 +45,7 @@ Si encontraste un problema:
 
 ## Preguntas
 
-Abre un issue con la plantilla **Hacer una pregunta** (etiqueta `question`) o contáctame en LinkedIn.
+Abre un issue con la plantilla **Hacer una pregunta** (etiqueta `question`) o contáctame en [LinkedIn](https://www.linkedin.com/in/francisco-cruz-4982063a4).
 
 ---
 

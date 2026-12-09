@@ -4,7 +4,7 @@ Bitácora de mejoras del repo: qué se encontró, por qué importa y su estado. 
 
 Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (no se toca sin confirmar).
 
-**Estado al 2026-12-09:** cerrados 37 ítems: la versión 2.3.0 (robustez, validador, pruebas, CI), la 2.4.0 (`--arreglar`, Action, pre-commit.com, hook sobre el staging, "Prompt", barra con comillas, resumen en inglés) y, en `[Unreleased]`, H9–H11 (carpetas generadas, Action con comodines y probada en 3 sistemas, UTF-8 en Windows). De las decisiones del autor, A1 y A3 se resolvieron con criterio propio (reversibles); queda A2 (falta la URL de LinkedIn). Pruebas: `bash tests/run.sh` (29 + 38 + 14 + 14 + 49 + 3). La CI pasa en Linux, macOS y Windows.
+**Estado al 2026-12-09:** cerrados 38 ítems: la versión 2.3.0 (robustez, validador, pruebas, CI), la 2.4.0 (`--arreglar`, Action, pre-commit.com, hook sobre el staging, "Prompt", barra con comillas, resumen en inglés) y, en `[Unreleased]`, H9–H11 (carpetas generadas, Action con comodines y probada en 3 sistemas, UTF-8 en Windows). Decisiones del autor: A1 y A3 se resolvieron con criterio propio (reversibles) y A2 con la URL que dio el autor; no queda ninguna pendiente. Pruebas: `bash tests/run.sh` (29 + 38 + 14 + 14 + 49 + 3). La CI pasa en Linux, macOS y Windows.
 
 ## Críticas (rompen algo hoy)
 
@@ -69,7 +69,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 ## Requieren decisión del autor
 
 - [x] **A1 · "Promt" vs "Prompt".** La barra dice `Promt` y el chat dice `Prompt`. Parece typo (el proyecto ya corrigió "Evopromting"), pero se usa de forma deliberada en README, CHANGELOG e instalador; no se cambia sin confirmación. **Decidido 2026-12-09** (el usuario pidió mejorar todo sin consultarle): se unifica a "Prompt", con migración de la regla vieja; se revierte cambiando la etiqueta en `statusline.sh`.
-- [~] **A2 · `CONTRIBUTING.md` dice "contáctame en LinkedIn"** sin enlace. Falta la URL real.
+- [x] **A2 · `CONTRIBUTING.md` dice "contáctame en LinkedIn"** sin enlace. Falta la URL real. **Resuelto 2026-12-09:** el autor dio la URL; se enlaza sin los parámetros de rastreo (`utm_…`).
 - [x] **A3 · `description` de 947 caracteres vs. 200 en claude.ai.** La especificación de Agent Skills y la documentación para desarrolladores de Claude permiten 1024, pero el artículo de ayuda de claude.ai ("How to create custom skills") dice 200 máximo. No se sabe cuál aplica la subida; acortarla a 200 perdería detalle con el que Claude decide cuándo activar la skill. `tools/empaquetar.py` avisa; decidir si se acorta. **Resuelto 2026-12-09** sin perder detalle: `empaquetar.py --corta` arma el ZIP con una descripción de 194 caracteres; el repo conserva la de 947 para Claude Code.
 
 ## Registro
@@ -106,3 +106,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | H9 | `SKIP_DIRS` con las carpetas de caché y build más comunes; prueba que confirma que `.claude/` sí se revisa. |
 | 2026-12-09 | H10 | `tools/accion.sh` (comodines, `**`, códigos 0/1/2) + 14 pruebas; descripción de `secciones` entre comillas; la Action corre en la matriz de 3 sistemas. |
 | 2026-12-09 | H11 | `--formato github` reconfigura la salida a UTF-8; la Action y el hook exportan `PYTHONIOENCODING=utf-8`. Prueba de Python con `PYTHONIOENCODING=cp1252` y prueba del hook con una etiqueta `DISEÑO`; ambas fallan sin el arreglo. |
+| 2026-12-09 | A2 | Enlace a LinkedIn en la sección "Preguntas" de `CONTRIBUTING.md`. |
