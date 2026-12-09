@@ -1,0 +1,11 @@
+# Fin de línea LF en todo el repo, también al clonar en Windows (core.autocrlf=true).
+# Un .sh con CRLF hace fallar a bash: "$'\r': command not found".
+* text=auto eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+
+# Binarios: sin conversión.
+*.png binary
+*.jpg binary
+*.gif binary
+*.zip binary

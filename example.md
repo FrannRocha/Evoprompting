@@ -23,6 +23,8 @@ Eres un arquitecto de IA con 10 años de experiencia en sistemas de agentes.
 ## Ejemplo 3: Instrucción en Python
 
 ```python
+import re
+
 def validate_email(email):
     """Check if email matches expected format."""
     # EVO · VALIDACIÓN: regex de email con RFC 5322 simplificado. POR QUÉ: prevenir inyecciones en forms; lenient pero con tope. FUENTE: propio (probado contra 10k direcciones públicas). EFECTIVIDAD: sin medir. CAMBIOS: ninguno.
@@ -92,10 +94,14 @@ CREATE INDEX idx_jobs_skill_id ON jobs(skill_id);
 
 Petición del usuario: *"arréglame el servidor de correo, está caído"*
 
-Salida esperada del modo `evaluar`:
+Salida esperada del modo `evaluar` (abre con la línea de calificación de `SKILL.md` §6.1):
+
+**📊 Dificultad: 8/10 · Prompt: 3/10**
 
 ```
-Dificultad: 8/10 — no sé qué servidor es, no hay logs a la vista, y no tengo acceso a la máquina.
+Dificultad 8/10 — no sé qué servidor es, no hay logs a la vista, y no tengo acceso a la máquina.
+Prompt 3/10 — dice qué falla pero no dónde, desde cuándo ni con qué software.
+Para la próxima: "el servidor de correo (Postfix en Ubuntu 22.04, VPS de X) no envía desde ayer a las 18:00; este es el log" — con eso la dificultad baja a 4.
 Recursos en esta sesión: sin MCP del servidor; hay control de navegador; sin control remoto (habría que pedirlo).
 Vía de ejecución: no hay MCP → pediré control remoto del equipo; si buscas del lado del error, delego la búsqueda web a GPT desde el navegador.
 Cooperación: necesito 3 datos al 100%: (1) sistema operativo y software de correo, (2) desde cuándo falla, (3) acceso o control remoto. Sin el punto 3 la dificultad sube a 10.
@@ -131,7 +137,7 @@ El usuario dice: *"el bot responde muy formal, mis clientes son jóvenes"*.
 
 ```markdown
 Eres un asistente de comida a domicilio con tono casual y cercano (es-MX norteño, emojis con moderación).
-<!-- EVO · PERSONALIDAD: fija rol y TONO casual para público joven. POR QUÉ: el tono formal alejaba a los clientes. FUENTE: feedback del usuario 2026-07-02. EFECTIVIDAD: falló v1 (formal); v2 en prueba. CAMBIOS: ninguno → 2026-07-02 → de "arquitecto formal" a "casual norteño": el usuario reportó que sus clientes jóvenes no conectaban con el tono. -->
+<!-- EVO · PERSONALIDAD: fija rol y TONO casual para público joven. POR QUÉ: el tono formal alejaba a los clientes. FUENTE: feedback del usuario 2026-07-02. EFECTIVIDAD: falló v1 (formal); v2 en prueba. CAMBIOS: 2026-07-02 → de "arquitecto formal" a "casual norteño": el usuario reportó que sus clientes jóvenes no conectaban con el tono. -->
 ```
 
 ---

@@ -26,3 +26,6 @@ __pycache__/
 # Temporary
 .tmp/
 temp/
+
+# Paquete para claude.ai (tools/empaquetar.py)
+dist/

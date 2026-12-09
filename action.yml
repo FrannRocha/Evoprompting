@@ -1,0 +1,34 @@
+name: Validar comentarios EVO
+description: Revisa los comentarios EVO (Evoprompting) de tu repo y marca los errores junto a la línea en el PR.
+author: Francisco Cruz
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  rutas:
+    description: Archivos o carpetas a revisar, separados por espacios. Admite comodines (prompts/*.md, **/SKILL.md).
+    required: false
+    default: "."
+  estricto:
+    description: Si es "true", los avisos (p. ej. tags VIBE por migrar) también hacen fallar el paso.
+    required: false
+    default: "false"
+  secciones:
+    description: 'Archivos Markdown (separados por espacios) donde exigir una EVO por sección ##, p. ej. "SKILL.md".'
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: evo_lint.py
+      shell: bash
+      env:
+        # Las entradas van por variables de entorno, nunca interpoladas en el script.
+        EVO_RUTAS: ${{ inputs.rutas }}
+        EVO_ESTRICTO: ${{ inputs.estricto }}
+        EVO_SECCIONES: ${{ inputs.secciones }}
+        EVO_LINT: ${{ github.action_path }}/tools/evo_lint.py
+        EVO_ACCION: ${{ github.action_path }}/tools/accion.sh
+      run: bash "$EVO_ACCION"

@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Hook de pre-commit de Evoprompting: valida los comentarios EVO de los archivos que vas a commitear.
+#
+# Instalar en un proyecto (desde su raíz):
+#   cp ~/.claude/skills/evoprompting/hooks/pre-commit .git/hooks/pre-commit
+#   chmod +x .git/hooks/pre-commit
+# Saltarlo una vez:  git commit --no-verify
+#
+# Busca el validador en $EVO_LINT, luego en tools/evo_lint.py del propio proyecto y luego en la skill
+# instalada (~/.claude/skills/evoprompting/tools/evo_lint.py). Si no lo encuentra, o no hay Python 3,
+# avisa y deja pasar el commit: el hook ayuda, no bloquea por falta de herramientas.
+# Valida la versión en staging (lo que de verdad entra al commit), no la de tu carpeta de trabajo.
+
+root="$(git rev-parse --show-toplevel)" || exit 0
+lint=""
+for candidate in "${EVO_LINT:-}" "$root/tools/evo_lint.py" "$HOME/.claude/skills/evoprompting/tools/evo_lint.py"; do
+  if [ -n "$candidate" ] && [ -f "$candidate" ]; then
+    lint=$candidate
+    break
+  fi
+done
+# Primer Python 3 que de verdad corre ("python3" puede ser el acceso directo de la Microsoft Store).
+python=""
+for candidate in python3 python; do
+  if "$candidate" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then
+    python=$candidate
+    break
+  fi
+done
+if [ -z "$lint" ] || [ -z "$python" ]; then
+  echo "evoprompting pre-commit: no encontré evo_lint.py o Python 3; salto la validación EVO." >&2
+  exit 0
+fi
+
+# Exporta a una carpeta temporal la versión en staging de cada archivo del commit.
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/evo-precommit.XXXXXX")" || exit 0
+trap 'rm -rf "$tmp"' EXIT
+names=()
+while IFS= read -r -d '' file; do
+  names+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+[ "${#names[@]}" -eq 0 ] && exit 0
+printf '%s\0' "${names[@]}" | git checkout-index --prefix="$tmp/" -z --stdin 2>/dev/null
+
+files=()
+for file in "${names[@]}"; do
+  # Solo archivos regulares (no enlaces simbólicos ni submódulos).
+  if [ -f "$tmp/$file" ] && [ ! -L "$tmp/$file" ]; then
+    files+=("$file")
+  fi
+done
+[ "${#files[@]}" -eq 0 ] && exit 0
+
+# Corre desde la carpeta temporal con rutas relativas: los mensajes salen con la ruta del proyecto
+# (recortar la carpeta del texto no sirve en Windows, donde Python la ve como C:\...\Temp\...).
+case $lint in /* | [A-Za-z]:*) ;; *) lint="$PWD/$lint" ;; esac  # absoluta (Unix o C:/…) o relativa
+# UTF-8 como git: en Windows Python escribiría cp1252 a la tubería y los acentos saldrían rotos.
+if ! out=$(cd "$tmp" && PYTHONIOENCODING=utf-8 "$python" "$lint" -q -- "${files[@]}" 2>&1); then
+  printf '%s\n' "$out" >&2
+  echo "" >&2
+  echo "✗ Hay comentarios EVO con errores en lo que vas a commitear. Corrígelos (y haz git add),"  >&2
+  echo "  o usa 'git commit --no-verify' para saltar la validación." >&2
+  exit 1
+fi

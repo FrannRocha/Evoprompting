@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS trae bash 3.2 y herramientas BSD; Windows corre todo en Git Bash, como Claude Code.
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas
+        run: bash tests/run.sh
+      # La Action en los 3 sistemas, con comodines (en Windows, github.action_path es C:\…).
+      - name: Action del repo con comodines
+        uses: ./
+        with:
+          rutas: "*.md tools/*.py"
+          estricto: "true"
+
+  validacion:
+    name: Validador EVO y shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # La Action del propio repo (action.yml): así queda probada y los errores salen junto a la línea.
+      - name: Comentarios EVO de todo el repo (avisos cuentan como errores) y una EVO por sección en SKILL.md
+        uses: ./
+        with:
+          estricto: "true"
+          secciones: SKILL.md
+      - name: shellcheck
+        run: shellcheck -x install.sh statusline.sh hooks/pre-commit tools/accion.sh tests/*.sh
