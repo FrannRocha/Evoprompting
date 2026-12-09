@@ -57,4 +57,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | R4, R5 | `--desinstalar` (barra, regla `--siempre`, evo-score; con respaldo) y `--help`; opciones desconocidas → código 2. |
 | 2026-12-09 | H1 | `tools/evo_lint.py`: campos, orden, etiqueta, fechas, VIBE, frontmatter, `--secciones`. Detecta los dos bugs originales del frontmatter y el error de `example.md` (D3). |
 | 2026-12-09 | D1, D2, D3 | Typo del README, `import re` en el Ejemplo 3 y `CAMBIOS` del Ejemplo 10. `evo_lint.py .` queda en 0 errores y 0 avisos. |
-| 2026-12-09 | H2 | `tests/`: 19 + 31 + 36 pruebas sin dependencias; `bash tests/run.sh` las corre todas. |
+| 2026-12-09 | H2 | `tests/`: 19 + 31 + 35 pruebas sin dependencias; `bash tests/run.sh` las corre todas. |
