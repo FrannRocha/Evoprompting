@@ -8,6 +8,7 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 - **"Promt" → "Prompt"** en la barra, el README, el instalador y la regla `--siempre`: era un typo y la barra no decía lo mismo que la línea `📊 Dificultad · Prompt` del chat. `install.sh --siempre` reemplaza la regla vieja por la nueva y `--desinstalar` quita cualquiera de las dos. El archivo `evo-score` no cambia (ya usaba `PROMPT=`).
 
 ### Added
+- **`empaquetar.py --corta`**: ZIP para claude.ai con una descripción de 194 caracteres, por si la subida rechaza la completa (la ayuda de claude.ai habla de 200 como máximo; la especificación, de 1024). El `SKILL.md` del repo no cambia.
 - **`evo_lint.py --arreglar`**: el modo `arreglar` para lo mecánico, sin Claude. Migra `VIBE` → `EVO` con su línea fechada en `CAMBIOS`, quita el `ninguno` que quedó junto a una fecha y completa `EFECTIVIDAD: sin medir` / `CAMBIOS: ninguno` cuando faltan al final. Muestra el diff y solo escribe con `--escribir` (el mismo gate que `SKILL.md` §11). No toca comentarios de varias líneas ni lo que pide criterio; respeta los pragmas `evo-lint: ignore` y conserva los fines de línea CRLF. 11 pruebas nuevas. `SKILL.md` §11 lo usa en el modo `arreglar`.
 
 ## [2.3.0] — 2026-12-09

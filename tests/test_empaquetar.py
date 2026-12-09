@@ -38,6 +38,34 @@ class Empaquetar(unittest.TestCase):
             else:
                 self.assertNotIn("⚠", out.getvalue())
 
+    def test_corta_cambia_solo_la_descripcion_del_zip(self):
+        self.assertLessEqual(len(empaquetar.DESCRIPCION_CORTA), 200)
+        with open(os.path.join(empaquetar.REPO, "SKILL.md"), encoding="utf-8") as f:
+            repo_skill = f.read()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(empaquetar.main(["--salida", tmp, "--corta"]), 0)
+            with zipfile.ZipFile(os.path.join(tmp, "evoprompting.zip")) as archive:
+                zipped = archive.read("evoprompting/SKILL.md").decode("utf-8")
+            self.assertNotIn("⚠", out.getvalue())
+        self.assertIn('description: "%s"' % empaquetar.DESCRIPCION_CORTA, zipped)
+        # Fuera de la descripción, el SKILL.md del ZIP es idéntico al del repo.
+        strip = lambda s: [l for l in s.splitlines() if not l.startswith("description:")]
+        self.assertEqual(strip(zipped), strip(repo_skill))
+        with open(os.path.join(empaquetar.REPO, "SKILL.md"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), repo_skill)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "SKILL.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(zipped)
+            self.assertEqual(evo_lint_findings(path), [])
+
+
+def evo_lint_findings(path):
+    import evo_lint
+    return [str(f) for f in evo_lint.lint_file(path)[0]]
+
 
 if __name__ == "__main__":
     unittest.main()

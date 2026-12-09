@@ -68,7 +68,7 @@ python3 tools/empaquetar.py     # → dist/evoprompting.zip (SKILL.md, LICENSE y
 
 Luego, en claude.ai: **Customize → Skills → Add → Upload skill**, elige el ZIP y activa la skill en esa misma página. Necesitas tener activada la ejecución de código. (La barra DF/Prompt es solo de Claude Code; en claude.ai la calificación aparece en el chat.)
 
-> La ayuda de claude.ai menciona un máximo de 200 caracteres para `description`, mientras que la especificación de Agent Skills y la documentación para desarrolladores permiten 1024. La de esta skill mide 947: si la subida la rechaza por eso, avísanos en un issue.
+> La ayuda de claude.ai menciona un máximo de 200 caracteres para `description`, mientras que la especificación de Agent Skills y la documentación para desarrolladores permiten 1024. La de esta skill mide 947. Si la subida la rechaza por eso, empaqueta con `python3 tools/empaquetar.py --corta`: el ZIP lleva una descripción de 194 caracteres y tu clon conserva la completa para Claude Code.
 
 ### En otra herramienta
 
