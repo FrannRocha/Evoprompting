@@ -31,4 +31,4 @@ jobs:
       - name: SKILL.md con una EVO por sección
         run: python3 tools/evo_lint.py --secciones SKILL.md
       - name: shellcheck
-        run: shellcheck -x install.sh statusline.sh tests/*.sh
+        run: shellcheck -x install.sh statusline.sh hooks/pre-commit tests/*.sh

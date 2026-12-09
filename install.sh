@@ -120,8 +120,9 @@ install_skill() {
   mkdir -p "$SKILL_DIR"
   if [ "$REPO_DIR" != "$SKILL_DIR" ]; then
     cp "$REPO_DIR/SKILL.md" "$REPO_DIR/statusline.sh" "$SKILL_DIR/"
-    mkdir -p "$SKILL_DIR/tools"
+    mkdir -p "$SKILL_DIR/tools" "$SKILL_DIR/hooks"
     cp "$REPO_DIR/tools/evo_lint.py" "$SKILL_DIR/tools/"
+    cp "$REPO_DIR/hooks/pre-commit" "$SKILL_DIR/hooks/"
   fi
   chmod +x "$SKILL_DIR/statusline.sh"
   [ -f "$SCORE" ] || printf 'DF=0\nPROMPT=0\n' > "$SCORE"
@@ -205,8 +206,9 @@ uninstall() {
   fi
 
   if [ "$REPO_DIR" != "$SKILL_DIR" ] && [ -d "$SKILL_DIR" ]; then
-    rm -f "$SKILL_DIR/SKILL.md" "$SKILL_DIR/statusline.sh" "$SKILL_DIR/tools/evo_lint.py"
-    rmdir "$SKILL_DIR/tools" 2>/dev/null || true
+    rm -f "$SKILL_DIR/SKILL.md" "$SKILL_DIR/statusline.sh" "$SKILL_DIR/tools/evo_lint.py" \
+      "$SKILL_DIR/hooks/pre-commit"
+    rmdir "$SKILL_DIR/tools" "$SKILL_DIR/hooks" 2>/dev/null || true
     rmdir "$SKILL_DIR" 2>/dev/null || true
     echo "✓ Archivos de la skill quitados de $SKILL_DIR"
   elif [ -d "$SKILL_DIR" ]; then

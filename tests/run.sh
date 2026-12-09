@@ -7,6 +7,8 @@ bash tests/test_statusline.sh || status=1
 echo
 bash tests/test_install.sh || status=1
 echo
+bash tests/test_hook.sh || status=1
+echo
 echo "evo_lint.py"
 python3 -m unittest discover -s tests -p 'test_*.py' || status=1
 

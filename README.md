@@ -77,7 +77,15 @@ SKILL.md:42: error: [FILTRO] falta el campo FUENTE
 prompts/agente.md:7: aviso: tag VIBE (v1): migrar a EVO al editar este bloque, sin borrar su historial
 ```
 
-Sale con código 1 si hay errores (`--estricto` cuenta también los avisos), así que sirve en CI o en un hook de pre-commit. Una línea con `evo-lint: ignore` se salta.
+Sale con código 1 si hay errores (`--estricto` cuenta también los avisos), así que sirve en CI. Una línea con `evo-lint: ignore` se salta; un archivo con `evo-lint: ignore-file` en sus primeras 5 líneas, también.
+
+Para validar en cada commit de un proyecto, copia el hook de pre-commit (desde la raíz del proyecto):
+
+```bash
+cp ~/.claude/skills/evoprompting/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+```
+
+Si un comentario EVO de los archivos que vas a commitear está roto, el commit se detiene y te dice qué falta (`git commit --no-verify` lo salta una vez). Si no encuentra el validador o Python, avisa y deja pasar el commit.
 
 ## El formato del comentario
 

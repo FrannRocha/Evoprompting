@@ -33,6 +33,7 @@ assert_eq "comando con la ruta entre comillas" "bash \"$TEST_HOME/.claude/skills
 bar=$(printf '{"workspace":{"current_dir":"/x/proj"}}' | HOME="$TEST_HOME" bash -c "$cmd" | strip_ansi)
 assert_eq "el comando instalado corre con espacios en la ruta" "proj  DF —  Promt —" "$bar"
 assert_eq "copia el validador" "yes" "$([ -f "$TEST_HOME/.claude/skills/evoprompting/tools/evo_lint.py" ] && echo yes)"
+assert_eq "copia el hook de pre-commit" "yes" "$([ -x "$TEST_HOME/.claude/skills/evoprompting/hooks/pre-commit" ] && echo yes)"
 assert_contains "reinstalar no duplica" "ya estaba configurada" "$(install)"
 
 new_home
