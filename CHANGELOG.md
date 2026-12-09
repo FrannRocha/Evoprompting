@@ -2,6 +2,11 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [Unreleased]
+
+### Fixed
+- **Frontmatter de `SKILL.md` válido**: la descripción iba sin comillas y contenía `: `, que un parser YAML estricto rechaza (`mapping values are not allowed here`); además medía 1033 caracteres, por encima del límite de 1024 del estándar de Agent Skills (claude.ai rechaza la subida). Ahora va entre comillas y mide 947, con el mismo contenido.
+
 ## [2.2.1] — 2026-07-02
 
 ### Changed

@@ -1,0 +1,51 @@
+# Áreas de oportunidad — seguimiento
+
+Bitácora de mejoras del repo: qué se encontró, por qué importa y su estado. Se trabaja una mejora por iteración, de mayor a menor impacto; cada una va en su propio commit.
+
+Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (no se toca sin confirmar).
+
+## Críticas (rompen algo hoy)
+
+- [x] **C1 · Frontmatter de `SKILL.md` es YAML inválido.** La descripción no lleva comillas y contiene `: ` (p. ej. "anotar es automático: cada bloque…"), lo que un parser YAML estricto rechaza (`mapping values are not allowed here`). Según el cargador, la skill no se registra o pierde la descripción con la que se activa.
+- [x] **C2 · Descripción de 1033 caracteres.** El estándar de Agent Skills limita `description` a 1024; claude.ai rechaza la subida y otros cargadores la truncan.
+- [ ] **C3 · `install.sh` no entrecomilla la ruta en el `command` de la statusLine.** Con un `$HOME` con espacios (común en Windows: `C:\Users\Juan Pérez`) la barra no corre.
+- [ ] **C4 · `statusline.sh` no valida el rango 1–10.** `DF=15` se pinta como `15/10`.
+- [ ] **C5 · `statusline.sh` con rutas de Windows.** El JSON trae `C:\\Users\\…`; `basename` no corta por `\` y la barra muestra la ruta completa.
+- [ ] **C6 · Fin de línea CRLF.** Sin `.gitattributes`, un clon en Windows con `core.autocrlf=true` convierte los `.sh` a CRLF y bash falla (`$'\r': command not found`).
+
+## Robustez del instalador
+
+- [ ] **R1 · Sin respaldo de `settings.json`.** Se reescribe el archivo del usuario sin copia previa.
+- [ ] **R2 · `settings.json` inválido = traceback de Python** y aborto por `set -e`, sin explicar qué hacer.
+- [ ] **R3 · Sin `python3` no hay edición automática**, aunque `jq` esté instalado.
+- [ ] **R4 · Sin desinstalador.** No hay forma limpia de quitar la statusLine ni la regla `--siempre` de `~/.claude/CLAUDE.md`.
+- [ ] **R5 · Sin `--help`** y las banderas no se pueden combinar ni se validan (una bandera desconocida se ignora en silencio).
+
+## Herramientas (los "planes futuros" del CHANGELOG)
+
+- [ ] **H1 · Validador EVO sin depender de Claude** (`tools/evo_lint.py`): revisa que cada comentario EVO tenga los 5 campos en orden, `CAMBIOS` fechado y `EFECTIVIDAD` presente; también valida el frontmatter de `SKILL.md` (YAML válido, `name`, `description` ≤ 1024). Es el modo `auditar` como CLI.
+- [ ] **H2 · Pruebas automatizadas** de `statusline.sh`, `install.sh` y el validador (bash puro + Python estándar, sin dependencias).
+- [ ] **H3 · CI en GitHub Actions**: shellcheck + pruebas + validador sobre `SKILL.md` (el repo se audita a sí mismo).
+- [ ] **H4 · Hook de pre-commit opcional** que corre el validador sobre los archivos en staging.
+
+## Experiencia de uso
+
+- [ ] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
+- [ ] **U2 · README sin sección de desarrollo** (cómo correr pruebas y validador) ni instrucciones para subir la skill a claude.ai.
+- [ ] **U3 · Plantillas de issues/PR** (`.github/`) que reflejen lo que pide `CONTRIBUTING.md` (etiquetas `enhancement`, `question`).
+
+## Documentación y ejemplos
+
+- [ ] **D1 · Typo en README:** "evoprompteé" → "evopromptee".
+- [ ] **D2 · `example.md` Ejemplo 3** usa `re.match` sin `import re`.
+- [ ] **D3 · `example.md` Ejemplo 10** escribe `CAMBIOS: ninguno → 2026-07-02 → …`, contradiciendo el formato (al primer cambio, `ninguno` se reemplaza por la línea fechada, como en el README).
+
+## Requieren decisión del autor
+
+- [~] **A1 · "Promt" vs "Prompt".** La barra dice `Promt` y el chat dice `Prompt`. Parece typo (el proyecto ya corrigió "Evopromting"), pero se usa de forma deliberada en README, CHANGELOG e instalador; no se cambia sin confirmación.
+- [~] **A2 · `CONTRIBUTING.md` dice "contáctame en LinkedIn"** sin enlace. Falta la URL real.
+
+## Registro
+
+| Fecha | Ítem | Commit |
+|---|---|---|
