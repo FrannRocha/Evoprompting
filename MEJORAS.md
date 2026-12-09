@@ -34,6 +34,10 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 - [x] **H6 · El hook valida la carpeta de trabajo, no el staging.** Un archivo roto en staging que se arregla sin `git add` pasaba la validación y el commit llevaba la versión rota.
 
+- [x] **H7 · Integraciones.** Usar el validador en otro repo exige copiar el script. Falta una Action reutilizable (`uses: FrannRocha/Evoprompting@…`) que marque los errores junto a la línea del PR (`--formato github`) y un hook para [pre-commit](https://pre-commit.com) (`.pre-commit-hooks.yaml`).
+
+- [x] **H8 · El hook mostraba la carpeta temporal en Windows.** Recortaba `"$tmp/"` del texto, pero Python ve esa carpeta como `C:\…\Temp\…` y no coincidía (falló la CI de Windows).
+
 ## Experiencia de uso
 
 - [x] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
@@ -87,3 +91,5 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | A1 | "Promt" → "Prompt" en barra, README, instalador, regla `--siempre` y `SKILL.md` §6.1; migración y desinstalación de la regla vieja con 5 pruebas. |
 | 2026-12-09 | A3 | `empaquetar.py --corta` (descripción de 194 caracteres solo en el ZIP) + prueba que verifica que el resto del SKILL.md es idéntico y pasa el validador. |
 | 2026-12-09 | H6 | El hook exporta el staging con `git checkout-index` y valida eso; 4 pruebas (incluida la que fallaba con el hook anterior). |
+| 2026-12-09 | H8 | El hook corre el validador dentro de la carpeta temporal con rutas relativas; `EVO_LINT` relativo o `C:/…` se resuelve antes. Prueba nueva con subcarpeta. |
+| 2026-12-09 | H7 | `evo_lint.py --formato github`, `action.yml` (composite; entradas por variables de entorno, sin interpolarlas en el script), `.pre-commit-hooks.yaml` (probado con `pre-commit try-repo`) y la CI del repo usando su propia Action. |

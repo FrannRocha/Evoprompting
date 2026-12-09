@@ -1,0 +1,45 @@
+name: Validar comentarios EVO
+description: Revisa los comentarios EVO (Evoprompting) de tu repo y marca los errores junto a la línea en el PR.
+author: Francisco Cruz
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  rutas:
+    description: Archivos o carpetas a revisar, separados por espacios.
+    required: false
+    default: "."
+  estricto:
+    description: Si es "true", los avisos (p. ej. tags VIBE por migrar) también hacen fallar el paso.
+    required: false
+    default: "false"
+  secciones:
+    description: Archivos Markdown (separados por espacios) donde exigir una EVO por sección ##, p. ej. "SKILL.md".
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: evo_lint.py
+      shell: bash
+      env:
+        # Las entradas van por variables de entorno, nunca interpoladas en el script.
+        EVO_RUTAS: ${{ inputs.rutas }}
+        EVO_ESTRICTO: ${{ inputs.estricto }}
+        EVO_SECCIONES: ${{ inputs.secciones }}
+        EVO_LINT: ${{ github.action_path }}/tools/evo_lint.py
+      run: |
+        python=python3
+        "$python" -c 'import sys' >/dev/null 2>&1 || python=python
+        args=(--formato github)
+        [ "$EVO_ESTRICTO" = "true" ] && args+=(--estricto)
+        read -r -a rutas <<< "$EVO_RUTAS"
+        status=0
+        "$python" "$EVO_LINT" "${args[@]}" "${rutas[@]}" || status=1
+        if [ -n "$EVO_SECCIONES" ]; then
+          read -r -a secciones <<< "$EVO_SECCIONES"
+          "$python" "$EVO_LINT" "${args[@]}" --secciones "${secciones[@]}" || status=1
+        fi
+        exit "$status"

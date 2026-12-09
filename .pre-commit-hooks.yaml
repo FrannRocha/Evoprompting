@@ -1,0 +1,12 @@
+# Para usar con https://pre-commit.com: en tu .pre-commit-config.yaml
+#   - repo: https://github.com/FrannRocha/Evoprompting
+#     rev: main   # mejor: un commit o tag fijo
+#     hooks:
+#       - id: evo-lint
+- id: evo-lint
+  name: Comentarios EVO (Evoprompting)
+  description: Valida que cada comentario EVO tenga sus 5 campos en orden y CAMBIOS fechado.
+  entry: tools/evo_lint.py
+  args: [-q]
+  language: script
+  types: [text]

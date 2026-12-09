@@ -6,6 +6,7 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ### Fixed
 - **El hook de pre-commit valida lo que entra al commit**: antes revisaba la carpeta de trabajo, así que un archivo roto en staging que luego se arreglaba sin `git add` pasaba y el commit llevaba la versión rota. Ahora exporta el staging con `git checkout-index` y valida eso; los mensajes muestran las rutas del proyecto. 4 pruebas nuevas.
+- **Hook en Windows**: los mensajes mostraban la carpeta temporal (`C:\…\Temp\evo-precommit.…`) porque el recorte de `"$tmp/"` no coincidía con la ruta que ve Python. Ahora el validador corre dentro de esa carpeta con las rutas del proyecto. Un `EVO_LINT` relativo sigue funcionando.
 
 ### Changed
 - **"Promt" → "Prompt"** en la barra, el README, el instalador y la regla `--siempre`: era un typo y la barra no decía lo mismo que la línea `📊 Dificultad · Prompt` del chat. `install.sh --siempre` reemplaza la regla vieja por la nueva y `--desinstalar` quita cualquiera de las dos. El archivo `evo-score` no cambia (ya usaba `PROMPT=`).
@@ -13,6 +14,9 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 ### Added
 - **`empaquetar.py --corta`**: ZIP para claude.ai con una descripción de 194 caracteres, por si la subida rechaza la completa (la ayuda de claude.ai habla de 200 como máximo; la especificación, de 1024). El `SKILL.md` del repo no cambia.
 - **`evo_lint.py --arreglar`**: el modo `arreglar` para lo mecánico, sin Claude. Migra `VIBE` → `EVO` con su línea fechada en `CAMBIOS`, quita el `ninguno` que quedó junto a una fecha y completa `EFECTIVIDAD: sin medir` / `CAMBIOS: ninguno` cuando faltan al final. Muestra el diff y solo escribe con `--escribir` (el mismo gate que `SKILL.md` §11). No toca comentarios de varias líneas ni lo que pide criterio; respeta los pragmas `evo-lint: ignore` y conserva los fines de línea CRLF. 11 pruebas nuevas. `SKILL.md` §11 lo usa en el modo `arreglar`.
+- **GitHub Action reutilizable** (`action.yml`): `uses: FrannRocha/Evoprompting@…` con las entradas `rutas`, `estricto` y `secciones`; los errores salen como anotaciones junto a la línea del PR. La CI del propio repo la usa.
+- **Hook para [pre-commit](https://pre-commit.com)** (`.pre-commit-hooks.yaml`, `id: evo-lint`).
+- **`evo_lint.py --formato github`**: imprime los hallazgos como comandos `::error`/`::warning` de GitHub Actions.
 
 ## [2.3.0] — 2026-12-09
 

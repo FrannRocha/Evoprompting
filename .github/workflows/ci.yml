@@ -29,9 +29,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Comentarios EVO de todo el repo (avisos cuentan como errores)
-        run: python3 tools/evo_lint.py --estricto .
-      - name: SKILL.md con una EVO por sección
-        run: python3 tools/evo_lint.py --secciones SKILL.md
+      # La Action del propio repo (action.yml): así queda probada y los errores salen junto a la línea.
+      - name: Comentarios EVO de todo el repo (avisos cuentan como errores) y una EVO por sección en SKILL.md
+        uses: ./
+        with:
+          estricto: "true"
+          secciones: SKILL.md
       - name: shellcheck
         run: shellcheck -x install.sh statusline.sh hooks/pre-commit tests/*.sh

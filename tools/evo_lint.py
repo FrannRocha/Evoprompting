@@ -19,6 +19,8 @@ Opciones:
                   quedó junto a una fecha y completar EFECTIVIDAD/CAMBIOS cuando faltan.
                   Lo que pide criterio (un POR QUÉ o una FUENTE faltantes) solo se reporta.
     --escribir    con --arreglar, aplica esos arreglos a los archivos.
+    --formato F   texto (por defecto) o github: anotaciones ::error/::warning que GitHub Actions
+                  muestra junto a la línea en el PR.
 
 Un comentario cuenta si va al inicio de la línea o justo después de abrir un comentario
 (`<!--`, `#`, `//`, `--`, `/*`, `{/*`); las menciones en prosa o en `código` se ignoran, igual que
@@ -68,6 +70,19 @@ class Finding:
 
     def __str__(self):
         return "%s:%d: %s: %s" % (self.path, self.line, self.level, self.message)
+
+    def github(self):
+        """Comando de anotación de GitHub Actions (https://docs.github.com/actions, workflow commands)."""
+        def escape(value, prop=False):
+            value = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            return value.replace(":", "%3A").replace(",", "%2C") if prop else value
+        kind = "error" if self.level == "error" else "warning"
+        try:
+            path = os.path.relpath(self.path)
+        except ValueError:  # Windows: otra unidad
+            path = self.path
+        path = path.replace(os.sep, "/")
+        return "::%s file=%s,line=%d,title=EVO::%s" % (kind, escape(path, True), self.line, escape(self.message))
 
 
 def comment_text(lines, index, start_col):
@@ -468,6 +483,8 @@ def main(argv=None):
     parser.add_argument("--arreglar", action="store_true",
                         help="muestra como diff los arreglos mecánicos, sin escribir")
     parser.add_argument("--escribir", action="store_true", help="con --arreglar, aplica los arreglos")
+    parser.add_argument("--formato", choices=("texto", "github"), default="texto",
+                        help="texto (por defecto) o github: anotaciones para GitHub Actions")
     args = parser.parse_args(argv)
 
     missing = [p for p in args.paths if not os.path.exists(p)]
@@ -488,7 +505,7 @@ def main(argv=None):
         all_findings.extend(findings)
 
     for finding in all_findings:
-        print(finding)
+        print(finding.github() if args.formato == "github" else finding)
     errors = sum(1 for f in all_findings if f.level == "error")
     warnings = len(all_findings) - errors
     if not args.quieto:

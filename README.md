@@ -106,7 +106,8 @@ Sale con código 1 si hay errores (`--estricto` cuenta también los avisos), as�
 python3 ~/.claude/skills/evoprompting/tools/evo_lint.py --arreglar prompts/             # ver el diff
 python3 ~/.claude/skills/evoprompting/tools/evo_lint.py --arreglar --escribir prompts/  # aplicarlo
 ```
- Una línea con `evo-lint: ignore` se salta; un archivo con `evo-lint: ignore-file` en sus primeras 5 líneas, también.
+
+Una línea con `evo-lint: ignore` se salta; un archivo con `evo-lint: ignore-file` en sus primeras 5 líneas, también.
 
 Para validar en cada commit de un proyecto, copia el hook de pre-commit (desde la raíz del proyecto):
 
@@ -115,6 +116,29 @@ cp ~/.claude/skills/evoprompting/hooks/pre-commit .git/hooks/pre-commit && chmod
 ```
 
 Si un comentario EVO de lo que vas a commitear está roto, el commit se detiene y te dice qué falta. Revisa la versión en staging —la que de verdad entra al commit—, así que arreglar un archivo sin volver a hacer `git add` no basta (`git commit --no-verify` lo salta una vez). Si no encuentra el validador o Python, avisa y deja pasar el commit.
+
+**Con [pre-commit](https://pre-commit.com)**, en el `.pre-commit-config.yaml` del proyecto:
+
+```yaml
+repos:
+  - repo: https://github.com/FrannRocha/Evoprompting
+    rev: main  # mejor: fija un commit o una versión
+    hooks:
+      - id: evo-lint
+```
+
+**En GitHub Actions**, la Action del repo marca cada error junto a su línea en el PR:
+
+```yaml
+      - uses: actions/checkout@v4
+      - uses: FrannRocha/Evoprompting@main  # mejor: fija un commit o una versión
+        with:
+          rutas: "."              # archivos o carpetas, separados por espacios
+          estricto: "false"       # "true": los avisos también fallan
+          secciones: ""           # p. ej. "SKILL.md": exige una EVO por sección ##
+```
+
+Fuera de la Action, `--formato github` da esas mismas anotaciones (`::error file=…,line=…::…`).
 
 ## El formato del comentario
 

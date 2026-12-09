@@ -286,6 +286,20 @@ class Cli(unittest.TestCase):
             self.assertIn("Nada que arreglar", self.run_cli("--arreglar", path)[2])
             self.assertEqual(self.run_cli("--escribir", path)[0], 2)
 
+    def test_formato_github(self):
+        error = evo_lint.Finding(os.path.join("docs", "a,b:c.md"), 7, "error", "50% listo,\nfalta: X")
+        self.assertEqual(error.github(),
+                         "::error file=docs/a%2Cb%3Ac.md,line=7,title=EVO::50%25 listo,%0Afalta: X")
+        aviso = evo_lint.Finding("p.md", 1, "aviso", "tag VIBE")
+        self.assertTrue(aviso.github().startswith("::warning file=p.md,line=1,"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "mal.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(OK.replace("FUENTE: propio. ", ""))
+            code, out, _ = self.run_cli("--formato", "github", path)
+            self.assertEqual(code, 1)
+            self.assertRegex(out, r"^::error file=[^,]*mal\.md,line=1,title=EVO::.*FUENTE")
+
     def test_el_repo_pasa_su_propio_validador(self):
         repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         self.assertEqual(self.run_cli("--estricto", "-q", repo)[0], 0)
