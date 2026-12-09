@@ -17,7 +17,8 @@ Opciones:
 
 Un comentario cuenta si va al inicio de la línea o justo después de abrir un comentario
 (`<!--`, `#`, `//`, `--`, `/*`, `{/*`); las menciones en prosa o en `código` se ignoran, igual que
-cualquier línea que contenga `evo-lint: ignore`.
+cualquier línea que contenga `evo-lint: ignore`. Un archivo con `evo-lint: ignore-file` en sus
+primeras 5 líneas se salta completo (útil para pruebas con ejemplos rotos a propósito).
 
 Salida: una línea por hallazgo, `archivo:línea: error|aviso: mensaje`.
 Código de salida: 0 sin errores, 1 con errores, 2 por uso incorrecto.
@@ -52,6 +53,7 @@ LINE_PREFIXES = ("#", "//", "--")
 # apertura de un comentario. Así no cuentan las menciones en prosa ni en `código en línea`.
 OPENERS = ("<!--", "#", "//", "--", "/*", "{/*", "*")
 IGNORE_PRAGMA = "evo-lint: ignore"
+IGNORE_FILE_PRAGMA = "evo-lint: ignore-file"  # en las primeras 5 líneas: se salta el archivo
 
 
 class Finding:
@@ -270,6 +272,8 @@ def lint_file(path, sections=False, today=None):
         with open(path, encoding="utf-8") as f:
             lines = f.read().splitlines()
     except UnicodeDecodeError:
+        return [], 0
+    if any(IGNORE_FILE_PRAGMA in line for line in lines[:5]):
         return [], 0
     findings = []
     if os.path.basename(path) == "SKILL.md":

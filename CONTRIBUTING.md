@@ -27,7 +27,13 @@ Si encontraste un problema:
 2. Crea una rama: `git checkout -b feature/tu-idea`.
 3. Haz tus cambios respetando **Evoprompting** (este proyecto se aplica la metodología a sí mismo: cada bloque de `SKILL.md` lleva su comentario EVO).
 4. Actualiza `README.md` y `SKILL.md` si hay cambios en el formato.
-5. Envía un PR describiendo qué cambia y por qué.
+5. Corre las pruebas y el validador (no necesitan nada más que bash y Python 3):
+   ```bash
+   bash tests/run.sh
+   python3 tools/evo_lint.py --estricto .
+   python3 tools/evo_lint.py --secciones SKILL.md
+   ```
+6. Envía un PR describiendo qué cambia y por qué.
 
 ## Estándar de código
 
