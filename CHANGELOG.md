@@ -4,6 +4,8 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ## [Unreleased]
 
+## [2.4.0] — 2026-12-09
+
 ### Fixed
 - **El hook de pre-commit valida lo que entra al commit**: antes revisaba la carpeta de trabajo, así que un archivo roto en staging que luego se arreglaba sin `git add` pasaba y el commit llevaba la versión rota. Ahora exporta el staging con `git checkout-index` y valida eso; los mensajes muestran las rutas del proyecto. 4 pruebas nuevas.
 - **Hook en Windows**: los mensajes mostraban la carpeta temporal (`C:\…\Temp\evo-precommit.…`) porque el recorte de `"$tmp/"` no coincidía con la ruta que ve Python. Ahora el validador corre dentro de esa carpeta con las rutas del proyecto. Un `EVO_LINT` relativo sigue funcionando.
@@ -18,6 +20,11 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 - **GitHub Action reutilizable** (`action.yml`): `uses: FrannRocha/Evoprompting@…` con las entradas `rutas`, `estricto` y `secciones`; los errores salen como anotaciones junto a la línea del PR. La CI del propio repo la usa.
 - **Hook para [pre-commit](https://pre-commit.com)** (`.pre-commit-hooks.yaml`, `id: evo-lint`).
 - **`evo_lint.py --formato github`**: imprime los hallazgos como comandos `::error`/`::warning` de GitHub Actions.
+- **Resumen en inglés** (plegable) al inicio del README: qué es, cómo instalarlo y cómo validar.
+- Pruebas: 29 de `statusline.sh`, 38 de `install.sh`, 13 del hook, 47 de `evo_lint.py` y 3 de `empaquetar.py`.
+
+### Rationale
+La 2.3.0 hizo validable el formato; la 2.4.0 lo lleva a donde ya trabajas: el validador arregla lo mecánico sin Claude, corre en tu CI como Action o en tu repo como hook de pre-commit.com, y marca cada error junto a la línea del PR. El hook ahora revisa lo que de verdad entra al commit (el staging), y la barra dice "Prompt" como el chat.
 
 ## [2.3.0] — 2026-12-09
 
@@ -119,6 +126,6 @@ Extraída de una regla de proyecto para ser portátil y agnóstica del lenguaje.
 
 ## Planes futuros
 
-- [x] CLI autónomo para auditar/arreglar sin depender de Claude: `tools/evo_lint.py` audita (2.3.0) y hace los arreglos mecánicos con `--arreglar` (siguiente versión); lo que pide criterio sigue siendo trabajo del modelo.
-- [x] Validador de formato EVO en CI/CD (2.3.0).
-- [x] Integración con sistemas de control de versiones: hook de pre-commit (2.3.0).
+- [x] CLI autónomo para auditar/arreglar sin depender de Claude: `tools/evo_lint.py` audita (2.3.0) y hace los arreglos mecánicos con `--arreglar` (2.4.0); lo que pide criterio sigue siendo trabajo del modelo.
+- [x] Validador de formato EVO en CI/CD (2.3.0), también como GitHub Action reutilizable (2.4.0).
+- [x] Integración con sistemas de control de versiones: hook de pre-commit (2.3.0), validando el staging y como hook de pre-commit.com (2.4.0).

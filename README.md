@@ -10,6 +10,19 @@
 
 Funciona con **cualquier modelo** que lea instrucciones (Claude, GPT, Gemini, DeepSeek…) y con cualquier herramienta donde escribas prompts. No hay nada que ajustar por modelo: es metodología, no código.
 
+<details>
+<summary><b>In English</b></summary>
+
+Evoprompting is a Claude skill (and a plain methodology for any model) that treats prompts like commented, refactorable code. Every instruction block gets an `EVO` comment with five fields — what it does, **why** it was written that way, its **source**, how **effective** it has proven, and a dated **changelog** — so when an output goes wrong you know exactly which block to fix and why it was there. Before any non-trivial task the model rates its difficulty (DF 1–10) and the quality of your request (Prompt 1–10), takes stock of the tools in the session, and, if you say "this is wrong", rebuilds the prompt you *should* have given instead of patching blindly.
+
+- **Install (Claude Code):** `git clone https://github.com/FrannRocha/Evoprompting.git ~/.claude/skills/evoprompting && bash ~/.claude/skills/evoprompting/install.sh` — adds the skill and shows `DF N/10  Prompt M/10` in Claude Code's status line. `install.sh --help` lists the options (`--siempre`, `--desinstalar`).
+- **claude.ai / desktop app:** `python3 tools/empaquetar.py` builds `dist/evoprompting.zip`; upload it under **Customize → Skills → Add → Upload skill** (`--corta` packs a 194-character description).
+- **Validate without Claude:** `python3 tools/evo_lint.py <paths>` checks every EVO comment (CI-friendly exit codes, `--formato github` annotations, `--arreglar` for mechanical fixes). Also available as a GitHub Action (`uses: FrannRocha/Evoprompting@main`) and a [pre-commit](https://pre-commit.com) hook (`id: evo-lint`).
+
+The skill, the docs and the tool messages are in Spanish; the method works the same in any language.
+
+</details>
+
 ## Los 5 pilares
 
 1. **Memoria por bloque** — cada parte del prompt lleva su comentario EVO. Ejemplo: la parte *"eres un arquitecto de IA con 10 años de experiencia"* se anota como `PERSONALIDAD` — sirve para fijar el rol y el nivel del modelo, y si un día falla, sabes exactamente qué tocar.

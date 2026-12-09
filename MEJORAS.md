@@ -4,7 +4,7 @@ Bitácora de mejoras del repo: qué se encontró, por qué importa y su estado. 
 
 Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (no se toca sin confirmar).
 
-**Estado al 2026-12-09:** hechas las 27 mejoras que no dependen del autor (versión 2.3.0 y el modo `--arreglar` en `[Unreleased]`); quedan 3 decisiones del autor (A1–A3). Pruebas: `bash tests/run.sh` (24 + 33 + 7 + 48). La CI pasa en Linux, macOS y Windows.
+**Estado al 2026-12-09:** cerrados 34 ítems en dos rondas: la versión 2.3.0 (robustez, validador, pruebas, CI) y la 2.4.0 (`--arreglar`, Action, pre-commit.com, hook sobre el staging, "Prompt", barra con comillas, resumen en inglés). De las decisiones del autor, A1 y A3 se resolvieron con criterio propio (reversibles); queda A2 (falta la URL de LinkedIn). Pruebas: `bash tests/run.sh` (29 + 38 + 13 + 47 + 3). La CI pasa en Linux, macOS y Windows.
 
 ## Críticas (rompen algo hoy)
 
@@ -51,6 +51,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 - [x] **E1 · `example.md` Ejemplo 8 no sigue §6.1.** La salida de `evaluar` no abría con la línea `📊 Dificultad · Prompt` ni traía el consejo para la próxima iteración (Prompt ≤ 6).
 - [x] **U5 · La barra se corta con comillas en el nombre de la carpeta.** El JSON de Claude Code escapa `"` y `\` (`"mi \"proj\""`) y `statusline.sh` cortaba el valor en la primera comilla. Tampoco usaba `cwd` si faltaba `workspace.current_dir`. Se resuelve con `sed` (sin depender de `jq`, que no siempre está, sobre todo en Windows).
 - [x] **U4 · El README no dice cómo actualizar.** Quien instaló antes necesita `git pull` y volver a correr `install.sh` para recibir, por ejemplo, la ruta entre comillas.
+- [x] **V2 · Cerrar la versión 2.4.0 y resumen en inglés.** El README solo estaba en español; quien llega desde la Action o pre-commit.com no sabía qué era el proyecto.
 - [x] **V1 · Cerrar la versión 2.3.0.** Todo lo de esta ronda está en `[Unreleased]`; falta fecharlo y numerarlo.
 
 ## Documentación y ejemplos
@@ -95,3 +96,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | H8 | El hook corre el validador dentro de la carpeta temporal con rutas relativas; `EVO_LINT` relativo o `C:/…` se resuelve antes. Prueba nueva con subcarpeta. |
 | 2026-12-09 | H7 | `evo_lint.py --formato github`, `action.yml` (composite; entradas por variables de entorno, sin interpolarlas en el script), `.pre-commit-hooks.yaml` (probado con `pre-commit try-repo`) y la CI del repo usando su propia Action. |
 | 2026-12-09 | U5 | `statusline.sh` decodifica `\"` y `\\` del JSON y cae a `cwd`; 5 pruebas (3 fallaban con la versión anterior). |
+| 2026-12-09 | V2 | CHANGELOG cerrado como `[2.4.0] — 2026-12-09` con Rationale y conteo de pruebas; resumen plegable en inglés en el README. |
