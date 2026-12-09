@@ -21,6 +21,7 @@ if [ -z "$python" ]; then
   exit 2
 fi
 
+export PYTHONIOENCODING=utf-8  # GitHub espera UTF-8; en Windows Python usaría cp1252
 shopt -s globstar 2>/dev/null || true  # "**" en bash 4+; el bash 3.2 de macOS no lo tiene
 args=(--formato github)
 case ${EVO_ESTRICTO:-false} in true | True | TRUE | 1 | yes) args+=(--estricto) ;; esac

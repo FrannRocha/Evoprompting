@@ -314,6 +314,20 @@ class Cli(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertRegex(out, r"^::error file=[^,]*mal\.md,line=1,title=EVO::.*FUENTE")
 
+    def test_formato_github_siempre_en_utf8(self):
+        # Como en Windows: la tubería no es UTF-8, pero GitHub lee las anotaciones como UTF-8.
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "guia.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("# Guía\n\n## Sección\n\nTexto.\n")
+            script = os.path.join(os.path.dirname(os.path.abspath(evo_lint.__file__)), "evo_lint.py")
+            env = dict(os.environ, PYTHONIOENCODING="cp1252")
+            proc = subprocess.run([sys.executable, script, "--formato", "github", "--secciones", path],
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("sección sin comentario EVO: ## Sección", proc.stdout.decode("utf-8"))
+
     def test_el_repo_pasa_su_propio_validador(self):
         repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         self.assertEqual(self.run_cli("--estricto", "-q", repo)[0], 0)

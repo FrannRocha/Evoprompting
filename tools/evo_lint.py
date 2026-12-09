@@ -490,6 +490,9 @@ def main(argv=None):
     parser.add_argument("--formato", choices=("texto", "github"), default="texto",
                         help="texto (por defecto) o github: anotaciones para GitHub Actions")
     args = parser.parse_args(argv)
+    if args.formato == "github" and hasattr(sys.stdout, "reconfigure"):
+        # GitHub lee los comandos ::error como UTF-8; en Windows la tubería sería cp1252 ("secci�n").
+        sys.stdout.reconfigure(encoding="utf-8")
 
     missing = [p for p in args.paths if not os.path.exists(p)]
     if missing:

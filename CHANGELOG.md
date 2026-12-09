@@ -6,6 +6,7 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ### Fixed
 - **La Action no expandía comodines**: `rutas: "prompts/*.md"` llegaba literal a `evo_lint.py` y fallaba con "no existe". Ahora se expanden (`**` también, con bash 4+). La descripción de la entrada `secciones` se cortaba en `##` (YAML lo leía como comentario).
+- **Acentos rotos en Windows** en las anotaciones de la Action y en los mensajes del hook (`secci�n`): Python escribía cp1252 a la tubería. `--formato github` siempre sale en UTF-8 (lo que GitHub espera) y la Action y el hook fuerzan UTF-8, como git. Lo detectó la CI de Windows; 2 pruebas nuevas que fallan sin el arreglo.
 
 ### Changed
 - **La lógica de la Action vive en `tools/accion.sh`**: se puede probar (14 pruebas en `tests/test_accion.sh`) y pasa por shellcheck. La CI corre la Action también en macOS y Windows.

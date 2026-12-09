@@ -42,6 +42,8 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 - [x] **H10 · La Action solo se probaba en el caso feliz.** Con `rutas: "prompts/*.md"` fallaba (no expandía comodines), la descripción de `secciones` se cortaba en `##` y nunca corría en macOS ni Windows.
 
+- [x] **H11 · Acentos rotos en Windows.** Al escribir a una tubería, Python en Windows usa cp1252: las anotaciones de la Action salían como `secci�n` (GitHub espera UTF-8) y los mensajes del hook también.
+
 ## Experiencia de uso
 
 - [x] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
@@ -103,3 +105,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | V2 | CHANGELOG cerrado como `[2.4.0] — 2026-12-09` con Rationale y conteo de pruebas; resumen plegable en inglés en el README. |
 | 2026-12-09 | H9 | `SKIP_DIRS` con las carpetas de caché y build más comunes; prueba que confirma que `.claude/` sí se revisa. |
 | 2026-12-09 | H10 | `tools/accion.sh` (comodines, `**`, códigos 0/1/2) + 14 pruebas; descripción de `secciones` entre comillas; la Action corre en la matriz de 3 sistemas. |
+| 2026-12-09 | H11 | `--formato github` reconfigura la salida a UTF-8; la Action y el hook exportan `PYTHONIOENCODING=utf-8`. Prueba de Python con `PYTHONIOENCODING=cp1252` y prueba del hook con una etiqueta `DISEÑO`; ambas fallan sin el arreglo. |

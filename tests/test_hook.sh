@@ -29,7 +29,9 @@ assert_eq "un EVO válido se commitea" "0" "$?"
 
 printf '%s\n' '<!-- EVO · FILTRO: descarta scams. POR QUÉ: evita reportes. EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->' \
   > "$proj/prompt malo.md"
-git -C "$proj" add "prompt malo.md"
+printf '%s\n' '<!-- EVO · DISEÑO: paleta. POR QUÉ: contraste. EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->' \
+  > "$proj/diseno.md"
+git -C "$proj" add "prompt malo.md" diseno.md
 out=$(commit "malo")
 code=$?
 assert_eq "un EVO roto bloquea el commit" "1" "$code"
@@ -37,7 +39,9 @@ assert_contains "…y dice qué falta" "falta el campo FUENTE" "$out"
 assert_contains "…y cómo saltarlo" "--no-verify" "$out"
 
 assert_contains "…con la ruta del proyecto, no la temporal" "prompt malo.md:1: error" "$out"
+assert_contains "…con los acentos en UTF-8 (también en Windows)" "[DISEÑO] falta el campo FUENTE" "$out"
 assert_not_contains "…sin la carpeta temporal" "evo-precommit." "$out"
+git -C "$proj" rm -q --cached diseno.md
 
 # Lo que cuenta es el staging: arreglar el archivo sin hacer git add no basta.
 printf '%s\n' '<!-- EVO · FILTRO: descarta scams. POR QUÉ: evita reportes. FUENTE: propio. EFECTIVIDAD: sin medir. CAMBIOS: ninguno. -->' \
