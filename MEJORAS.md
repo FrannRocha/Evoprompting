@@ -11,7 +11,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 - [x] **C3 · `install.sh` no entrecomilla la ruta en el `command` de la statusLine.** Con un `$HOME` con espacios (común en Windows: `C:\Users\Juan Pérez`) la barra no corre.
 - [x] **C4 · `statusline.sh` no valida el rango 1–10.** `DF=15` se pinta como `15/10`.
 - [x] **C5 · `statusline.sh` con rutas de Windows.** El JSON trae `C:\\Users\\…`; `basename` no corta por `\` y la barra muestra la ruta completa.
-- [ ] **C6 · Fin de línea CRLF.** Sin `.gitattributes`, un clon en Windows con `core.autocrlf=true` convierte los `.sh` a CRLF y bash falla (`$'\r': command not found`).
+- [x] **C6 · Fin de línea CRLF.** Sin `.gitattributes`, un clon en Windows con `core.autocrlf=true` convierte los `.sh` a CRLF y bash falla (`$'\r': command not found`).
 
 ## Robustez del instalador
 
@@ -52,3 +52,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | C1, C2 | Frontmatter de `SKILL.md` entre comillas y con 947 caracteres. |
 | 2026-12-09 | C3 | Ruta de la statusLine entre comillas; instalaciones viejas se actualizan. Probado con `$HOME` = `…/Juan Pérez` en 6 escenarios. |
 | 2026-12-09 | C4, C5 | `statusline.sh`: notas fuera de 1–10 → `—`; carpeta cortada por `/` y `\`; salida con `%s` en vez de `%b`. |
+| 2026-12-09 | C6 | `.gitattributes` con `eol=lf` para todo el texto. |

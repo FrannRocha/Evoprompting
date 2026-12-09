@@ -10,6 +10,9 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 - **`statusline.sh` solo acepta notas de 1 a 10**: un `DF=15` ya no se pinta como `15/10` (se muestra `—`); los ceros a la izquierda (`PROMPT=07`) se normalizan.
 - **`statusline.sh` con rutas de Windows**: el nombre de la carpeta se corta también por `\`, así que `C:\Users\fran\proj` muestra `proj` y no la ruta completa. La salida ya no interpreta secuencias `\` del nombre de la carpeta.
 
+### Added
+- **`.gitattributes`** que fija fin de línea LF: al clonar en Windows con `core.autocrlf=true`, los `.sh` ya no quedan en CRLF (bash fallaba con `$'\r': command not found`).
+
 ## [2.2.1] — 2026-07-02
 
 ### Changed
