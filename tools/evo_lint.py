@@ -315,6 +315,10 @@ def iter_files(targets):
 
 
 def main(argv=None):
+    # En Windows la consola o una tubería pueden no ser UTF-8: mejor "?" que UnicodeEncodeError.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(
         prog="evo_lint.py",
         description="Valida comentarios EVO (Evoprompting) y el frontmatter de SKILL.md.")

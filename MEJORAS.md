@@ -37,7 +37,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 ## Encontradas en la segunda pasada
 
 - [x] **S1 · La skill ordena escribir `~/.claude/evo-score` en cualquier entorno.** En claude.ai o en otra herramienta no hay `~/.claude` ni barra: la instrucción gasta una llamada a herramientas o falla. Debe aplicar solo cuando hay sistema de archivos local (Claude Code).
-- [ ] **W1 · Windows no se prueba.** Claude Code en Windows corre la statusLine con Git Bash, pero la CI solo cubre Linux y macOS.
+- [x] **W1 · Windows no se prueba.** Claude Code en Windows corre la statusLine con Git Bash, pero la CI solo cubre Linux y macOS.
 - [ ] **V1 · Cerrar la versión 2.3.0.** Todo lo de esta ronda está en `[Unreleased]`; falta fecharlo y numerarlo.
 
 ## Documentación y ejemplos
@@ -71,3 +71,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | U2 | `tools/empaquetar.py` + 2 pruebas + sección "En claude.ai" del README; `dist/` en `.gitignore`. Se registra A3 (límite de 200 caracteres). |
 | 2026-12-09 | U3 | Plantillas de bug, mejora, pregunta y PR; `CONTRIBUTING.md` las enlaza. Se agregan S1, W1 y V1 al seguimiento. |
 | 2026-12-09 | S1 | `SKILL.md` §6.1: escribir `evo-score` solo en Claude Code; línea fechada en el `CAMBIOS` del bloque DIFICULTAD. |
+| 2026-12-09 | W1 | Windows en la CI (Git Bash). De paso: `python3` de la Microsoft Store ya no bloquea la vía `jq` (prueba nueva que falla con el instalador anterior) y los scripts de Python no se caen en consolas cp1252. |

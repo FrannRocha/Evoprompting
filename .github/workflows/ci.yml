@@ -14,8 +14,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS trae bash 3.2 y herramientas BSD: es la prueba de portabilidad.
-        os: [ubuntu-latest, macos-latest]
+        # macOS trae bash 3.2 y herramientas BSD; Windows corre todo en Git Bash, como Claude Code.
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - name: Pruebas

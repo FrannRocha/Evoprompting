@@ -60,6 +60,10 @@ def build(output_dir):
 
 
 def main(argv=None):
+    # En Windows la consola o una tubería pueden no ser UTF-8: mejor "?" que UnicodeEncodeError.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(prog="empaquetar.py", description=__doc__.splitlines()[0])
     parser.add_argument("--salida", default=os.path.join(REPO, "dist"), help="carpeta destino (por defecto: dist/)")
     args = parser.parse_args(argv)

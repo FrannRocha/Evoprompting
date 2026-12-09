@@ -7,7 +7,7 @@
 # Saltarlo una vez:  git commit --no-verify
 #
 # Busca el validador en $EVO_LINT, luego en tools/evo_lint.py del propio proyecto y luego en la skill
-# instalada (~/.claude/skills/evoprompting/tools/evo_lint.py). Si no lo encuentra, o no hay python3,
+# instalada (~/.claude/skills/evoprompting/tools/evo_lint.py). Si no lo encuentra, o no hay Python 3,
 # avisa y deja pasar el commit: el hook ayuda, no bloquea por falta de herramientas.
 # Valida la versión de los archivos en tu carpeta de trabajo (no solo lo que está en staging).
 
@@ -19,8 +19,16 @@ for candidate in "${EVO_LINT:-}" "$root/tools/evo_lint.py" "$HOME/.claude/skills
     break
   fi
 done
-if [ -z "$lint" ] || ! command -v python3 >/dev/null 2>&1; then
-  echo "evoprompting pre-commit: no encontré evo_lint.py o python3; salto la validación EVO." >&2
+# Primer Python 3 que de verdad corre ("python3" puede ser el acceso directo de la Microsoft Store).
+python=""
+for candidate in python3 python; do
+  if "$candidate" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then
+    python=$candidate
+    break
+  fi
+done
+if [ -z "$lint" ] || [ -z "$python" ]; then
+  echo "evoprompting pre-commit: no encontré evo_lint.py o Python 3; salto la validación EVO." >&2
   exit 0
 fi
 
@@ -30,7 +38,7 @@ while IFS= read -r -d '' file; do
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 [ "${#files[@]}" -eq 0 ] && exit 0
 
-if ! python3 "$lint" -q "${files[@]}"; then
+if ! "$python" "$lint" -q "${files[@]}"; then
   echo "" >&2
   echo "✗ Hay comentarios EVO con errores. Corrígelos, o usa 'git commit --no-verify' para saltar la validación." >&2
   exit 1

@@ -6,21 +6,29 @@
 install() { HOME="$TEST_HOME" bash "$REPO/install.sh" "$@" 2>&1; }
 settings() { cat "$TEST_HOME/.claude/settings.json"; }
 status_cmd() {
-  python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["statusLine"]["command"])' \
+  "$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["statusLine"]["command"])' \
     "$TEST_HOME/.claude/settings.json"
 }
 
-# PATH reducido sin python3 (y opcionalmente sin jq) para probar las alternativas.
+# PATH reducido sin Python (y opcionalmente sin jq) para probar las alternativas. En Git Bash
+# (Windows) los enlaces se copian sin sus DLL y bash no arranca, así que ahí no aplica.
 fake_path() {  # $1 = carpeta, resto = comandos
   local dir=$1; shift
   mkdir -p "$dir"
   for cmd in "$@"; do ln -sf "$(command -v "$cmd")" "$dir/$cmd"; done
 }
-BASE_CMDS="bash mkdir cp chmod printf grep cat dirname pwd mv rm rmdir sed awk head"
-# shellcheck disable=SC2086
-fake_path "$WORK/nopy" $BASE_CMDS jq
-# shellcheck disable=SC2086
-fake_path "$WORK/notool" $BASE_CMDS
+if [ "$IS_WINDOWS" = 0 ]; then
+  BASE_CMDS="bash mkdir cp chmod printf grep cat dirname pwd mv rm rmdir sed awk head"
+  # shellcheck disable=SC2086
+  fake_path "$WORK/nopy" $BASE_CMDS jq
+  # shellcheck disable=SC2086
+  fake_path "$WORK/notool" $BASE_CMDS
+  # Como el acceso directo de la Microsoft Store: "python3" existe pero falla al ejecutarse.
+  # shellcheck disable=SC2086
+  fake_path "$WORK/stub" $BASE_CMDS jq
+  printf '#!/bin/sh\nexit 9009\n' > "$WORK/stub/python3"
+  chmod +x "$WORK/stub/python3"
+fi
 
 echo "install.sh"
 
@@ -65,16 +73,25 @@ new_home
 printf '  \n' > "$TEST_HOME/.claude/settings.json"
 assert_contains "settings.json vacío se trata como nuevo" "archivo nuevo" "$(install)"
 
-new_home
-echo '{"model":"opus"}' > "$TEST_HOME/.claude/settings.json"
-out=$(HOME="$TEST_HOME" PATH="$WORK/nopy" "$WORK/nopy/bash" "$REPO/install.sh" 2>&1)
-assert_contains "sin python3 usa jq" "Barra integrada configurada" "$out"
-assert_contains "…conservando las claves" '"model": "opus"' "$(settings)"
+if [ "$IS_WINDOWS" = 0 ]; then
+  new_home
+  echo '{"model":"opus"}' > "$TEST_HOME/.claude/settings.json"
+  out=$(HOME="$TEST_HOME" PATH="$WORK/nopy" "$WORK/nopy/bash" "$REPO/install.sh" 2>&1)
+  assert_contains "sin Python usa jq" "Barra integrada configurada" "$out"
+  assert_contains "…conservando las claves" '"model": "opus"' "$(settings)"
 
-new_home
-echo '{"model":"opus"}' > "$TEST_HOME/.claude/settings.json"
-out=$(HOME="$TEST_HOME" PATH="$WORK/notool" "$WORK/notool/bash" "$REPO/install.sh" 2>&1)
-assert_contains "sin python3 ni jq: instrucciones manuales" "Agrega a mano" "$out"
+  new_home
+  echo '{"model":"opus"}' > "$TEST_HOME/.claude/settings.json"
+  out=$(HOME="$TEST_HOME" PATH="$WORK/stub" "$WORK/stub/bash" "$REPO/install.sh" 2>&1)
+  assert_contains "python3 roto (acceso de la Store) → usa jq" "Barra integrada configurada" "$out"
+
+  new_home
+  echo '{"model":"opus"}' > "$TEST_HOME/.claude/settings.json"
+  out=$(HOME="$TEST_HOME" PATH="$WORK/notool" "$WORK/notool/bash" "$REPO/install.sh" 2>&1)
+  assert_contains "sin Python ni jq: instrucciones manuales" "Agrega a mano" "$out"
+else
+  skip "alternativas sin Python / sin jq" "PATH reducido no aplica en Git Bash"
+fi
 
 out=$(bash "$REPO/install.sh" --help)
 assert_contains "--help" "--desinstalar" "$out"
@@ -92,7 +109,7 @@ install --siempre >/dev/null
 assert_eq "--siempre no la duplica" "1" "$(grep -c 'Marcador DF/Promt siempre activo' "$TEST_HOME/.claude/CLAUDE.md")"
 out=$(install --desinstalar)
 assert_contains "desinstalar quita la barra" "Barra quitada" "$out"
-assert_eq "…y deja el resto de settings.json" '{"model":"opus"}' "$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), separators=(",",":")))' "$TEST_HOME/.claude/settings.json")"
+assert_eq "…y deja el resto de settings.json" '{"model":"opus"}' "$("$PY" -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), separators=(",",":")))' "$TEST_HOME/.claude/settings.json")"
 assert_eq "…y CLAUDE.md queda como estaba" "$(printf '# Mis reglas\n\nUsa español.')" "$(cat "$TEST_HOME/.claude/CLAUDE.md")"
 assert_eq "…y borra evo-score" "no" "$([ -f "$TEST_HOME/.claude/evo-score" ] && echo si || echo no)"
 assert_eq "…y la carpeta copiada de la skill" "no" "$([ -d "$TEST_HOME/.claude/skills/evoprompting" ] && echo si || echo no)"

@@ -43,17 +43,31 @@ SCORE="$CLAUDE_DIR/evo-score"
 # La ruta va entre comillas: un $HOME con espacios (común en Windows) rompería el comando.
 STATUS_CMD="bash \"$SKILL_DIR/statusline.sh\""
 
+# Primer Python 3 que de verdad corre. En Windows, "python3" suele ser el acceso directo de la
+# Microsoft Store: `command -v` lo encuentra, pero al ejecutarlo falla.
+find_python() {
+  local candidate
+  for candidate in python3 python; do
+    if "$candidate" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then
+      printf '%s' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+PYTHON="$(find_python || true)"
+
 # Imprime una cadena como literal JSON (escapa barras invertidas y comillas).
 json_str() { local s=$1; s=${s//\\/\\\\}; s=${s//\"/\\\"}; printf '"%s"' "$s"; }
 
 # Edita "statusLine" en settings.json sin tocar lo demás, con respaldo previo y escritura atómica.
 # $1 = set (agrega o actualiza la de Evoprompting) | unset (la quita, solo si es la de Evoprompting).
-# Devuelve 0 si escribió, 2 si el archivo no es un objeto JSON válido, 3 si no hay python3 ni jq,
+# Devuelve 0 si escribió, 2 si el archivo no es un objeto JSON válido, 3 si no hay Python 3 ni jq,
 # 4 si en modo unset la statusLine no es la de Evoprompting, y 1 ante cualquier otro error.
 edit_status_line() {
   local mode=$1
-  if command -v python3 >/dev/null 2>&1; then
-    python3 - "$mode" "$SETTINGS" "$STATUS_CMD" "$BACKUP" <<'PY'
+  if [ -n "$PYTHON" ]; then
+    "$PYTHON" - "$mode" "$SETTINGS" "$STATUS_CMD" "$BACKUP" <<'PY'
 import json, os, shutil, sys
 mode, path, cmd, backup = sys.argv[1:5]
 try:
@@ -109,7 +123,7 @@ apply_status_line() {
        echo "  Respaldo de tu configuración anterior: $BACKUP" ;;
     2) echo "⚠ $SETTINGS no es un objeto JSON válido (¿una coma de más o un comentario?) — no lo toco."
        manual_hint ;;
-    3) echo "⚠ No encontré python3 ni jq para editar $SETTINGS sin riesgo de romperlo."
+    3) echo "⚠ No encontré Python 3 ni jq para editar $SETTINGS sin riesgo de romperlo."
        manual_hint ;;
     *) echo "⚠ No pude escribir en $SETTINGS."
        manual_hint ;;
@@ -174,7 +188,7 @@ uninstall() {
     case $rc in
       0) echo "✓ Barra quitada de $SETTINGS (respaldo: $BACKUP)" ;;
       2) echo "⚠ $SETTINGS no es un objeto JSON válido — quita a mano la entrada \"statusLine\"." ;;
-      3) echo "⚠ No encontré python3 ni jq — quita a mano la entrada \"statusLine\" de $SETTINGS." ;;
+      3) echo "⚠ No encontré Python 3 ni jq — quita a mano la entrada \"statusLine\" de $SETTINGS." ;;
       4) echo "✓ La statusLine de $SETTINGS no es la de Evoprompting; no la toco." ;;
       *) echo "⚠ No pude escribir en $SETTINGS — quita a mano la entrada \"statusLine\"." ;;
     esac

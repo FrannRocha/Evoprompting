@@ -243,7 +243,7 @@ python3 tools/evo_lint.py --estricto .           # el repo se audita a sí mismo
 python3 tools/evo_lint.py --secciones SKILL.md   # cada sección de la skill lleva su EVO
 ```
 
-GitHub Actions corre lo mismo en cada push (Linux y macOS, más shellcheck). Detalles en [`CONTRIBUTING.md`](CONTRIBUTING.md).
+GitHub Actions corre lo mismo en cada push (Linux, macOS y Windows con Git Bash, más shellcheck). Detalles en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licencia
 

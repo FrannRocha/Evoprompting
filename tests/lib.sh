@@ -8,6 +8,14 @@ FAIL=0
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/evo-tests.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
+# Python 3 para las pruebas: en Windows suele llamarse "python".
+PY=python3
+"$PY" -c 'import sys' >/dev/null 2>&1 || PY=python
+# Git Bash en Windows (MSYS/MinGW): algunas pruebas de PATH reducido no aplican ahí.
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) IS_WINDOWS=1 ;; *) IS_WINDOWS=0 ;; esac
+
+skip() { printf '  - %s (se salta: %s)\n' "$1" "$2"; }
+
 # Crea un $HOME de prueba con espacios y acento, como los de Windows.
 new_home() {
   local base

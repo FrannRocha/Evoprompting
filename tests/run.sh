@@ -10,7 +10,9 @@ echo
 bash tests/test_hook.sh || status=1
 echo
 echo "evo_lint.py"
-python3 -m unittest discover -s tests -p 'test_*.py' || status=1
+PY=python3
+"$PY" -c 'import sys' >/dev/null 2>&1 || PY=python
+"$PY" -m unittest discover -s tests -p 'test_*.py' || status=1
 
 if [ "$status" -eq 0 ]; then echo "✓ Todas las pruebas pasaron"; else echo "✗ Hay pruebas que fallaron"; fi
 exit "$status"
