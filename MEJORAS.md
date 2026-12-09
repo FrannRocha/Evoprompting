@@ -39,6 +39,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 - [x] **S1 · La skill ordena escribir `~/.claude/evo-score` en cualquier entorno.** En claude.ai o en otra herramienta no hay `~/.claude` ni barra: la instrucción gasta una llamada a herramientas o falla. Debe aplicar solo cuando hay sistema de archivos local (Claude Code).
 - [x] **W1 · Windows no se prueba.** Claude Code en Windows corre la statusLine con Git Bash, pero la CI solo cubre Linux y macOS.
 - [x] **E1 · `example.md` Ejemplo 8 no sigue §6.1.** La salida de `evaluar` no abría con la línea `📊 Dificultad · Prompt` ni traía el consejo para la próxima iteración (Prompt ≤ 6).
+- [x] **U4 · El README no dice cómo actualizar.** Quien instaló antes necesita `git pull` y volver a correr `install.sh` para recibir, por ejemplo, la ruta entre comillas.
 - [ ] **V1 · Cerrar la versión 2.3.0.** Todo lo de esta ronda está en `[Unreleased]`; falta fecharlo y numerarlo.
 
 ## Documentación y ejemplos
@@ -74,3 +75,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | S1 | `SKILL.md` §6.1: escribir `evo-score` solo en Claude Code; línea fechada en el `CAMBIOS` del bloque DIFICULTAD. |
 | 2026-12-09 | W1 | Windows en la CI (Git Bash). De paso: `python3` de la Microsoft Store ya no bloquea la vía `jq` (prueba nueva que falla con el instalador anterior) y los scripts de Python no se caen en consolas cp1252. |
 | 2026-12-09 | E1 | Ejemplo 8 con la línea de calificación, la nota de Prompt y el consejo de mejora. |
+| 2026-12-09 | U4 | Sección "Actualizar" en el README. |

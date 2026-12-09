@@ -37,6 +37,15 @@ bash ~/.claude/skills/evoprompting/install.sh --siempre
 
 Agrega una regla global para que Claude califique cada tarea (dificultad + calidad de tu prompt) y actualice la barra siempre — y cuando tu prompt salga flojo (≤ 6), te dice en una línea cómo plantearlo mejor la próxima vez. Útil para iterar mejor en cualquier proyecto.
 
+### Actualizar
+
+```bash
+git -C ~/.claude/skills/evoprompting pull
+bash ~/.claude/skills/evoprompting/install.sh
+```
+
+Volver a correr `install.sh` es seguro: no duplica nada y pone al día la configuración de la barra si cambió (por ejemplo, las instalaciones anteriores a la 2.3.0 reciben la ruta entre comillas). Si usas `--siempre`, agrégalo también aquí.
+
 ### Desinstalar
 
 ```bash
