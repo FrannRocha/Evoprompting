@@ -13,6 +13,7 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ### Added
 - **`.gitattributes`** que fija fin de línea LF: al clonar en Windows con `core.autocrlf=true`, los `.sh` ya no quedan en CRLF (bash fallaba con `$'\r': command not found`).
+- **Validador EVO `tools/evo_lint.py`** (de los planes futuros): revisa los 5 campos y su orden, etiqueta en MAYÚSCULAS, `CAMBIOS` con fechas reales y en orden, tags `VIBE` por migrar, y el frontmatter de `SKILL.md` (YAML válido, `name`, `description` ≤ 1024). `--secciones` exige una EVO por sección `##`; `--estricto` cuenta los avisos como errores. Solo usa la biblioteca estándar de Python (si PyYAML está instalado, lo aprovecha). El modo `auditar` de `SKILL.md` §11 lo corre primero si existe, y `install.sh` lo copia junto con la skill.
 - **`install.sh --desinstalar`**: quita la statusLine de Evoprompting (no toca una ajena), la regla `--siempre` de `~/.claude/CLAUDE.md` y `~/.claude/evo-score`, con respaldo `*.evoprompting.bak` de cada archivo editado.
 - **`install.sh --help`** y validación de opciones: una opción desconocida o `--siempre` junto con `--desinstalar` ahora se rechazan con código 2 en vez de ignorarse en silencio.
 - **`install.sh` usa `jq` si no hay `python3`** para configurar la barra; antes, sin Python, solo daba instrucciones manuales.

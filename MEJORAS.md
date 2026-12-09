@@ -23,7 +23,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 ## Herramientas (los "planes futuros" del CHANGELOG)
 
-- [ ] **H1 · Validador EVO sin depender de Claude** (`tools/evo_lint.py`): revisa que cada comentario EVO tenga los 5 campos en orden, `CAMBIOS` fechado y `EFECTIVIDAD` presente; también valida el frontmatter de `SKILL.md` (YAML válido, `name`, `description` ≤ 1024). Es el modo `auditar` como CLI.
+- [x] **H1 · Validador EVO sin depender de Claude** (`tools/evo_lint.py`): revisa que cada comentario EVO tenga los 5 campos en orden, `CAMBIOS` fechado y `EFECTIVIDAD` presente; también valida el frontmatter de `SKILL.md` (YAML válido, `name`, `description` ≤ 1024). Es el modo `auditar` como CLI.
 - [ ] **H2 · Pruebas automatizadas** de `statusline.sh`, `install.sh` y el validador (bash puro + Python estándar, sin dependencias).
 - [ ] **H3 · CI en GitHub Actions**: shellcheck + pruebas + validador sobre `SKILL.md` (el repo se audita a sí mismo).
 - [ ] **H4 · Hook de pre-commit opcional** que corre el validador sobre los archivos en staging.
@@ -55,3 +55,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | C6 | `.gitattributes` con `eol=lf` para todo el texto. |
 | 2026-12-09 | R1, R2, R3 | Respaldo + escritura atómica de `settings.json`; JSON inválido explicado sin traceback; `jq` como alternativa a `python3`. Probado con Python, solo `jq` y sin ninguno. |
 | 2026-12-09 | R4, R5 | `--desinstalar` (barra, regla `--siempre`, evo-score; con respaldo) y `--help`; opciones desconocidas → código 2. |
+| 2026-12-09 | H1 | `tools/evo_lint.py`: campos, orden, etiqueta, fechas, VIBE, frontmatter, `--secciones`. Detecta los dos bugs originales del frontmatter y el error de `example.md` (D3). |

@@ -61,6 +61,22 @@ Si no usas Claude Code, copia el contenido de `SKILL.md` a tu system prompt o ar
 | `/evoprompting evaluar <tarea>` | Dificultad 1–10 con razones + inventario de recursos + vía de ejecución + cooperación |
 | `/evoprompting mejorar <petición>` | Reescribe tu petición como un prompt estructurado por partes, cada parte anotada |
 
+### Validar sin Claude: `evo_lint.py`
+
+El modo `auditar` también existe como herramienta independiente: un script de Python (solo biblioteca estándar) que revisa los comentarios EVO de tus archivos — los 5 campos en orden, la etiqueta en MAYÚSCULAS, `CAMBIOS` con fechas reales — y el frontmatter de cualquier `SKILL.md` (YAML válido, `description` ≤ 1024 caracteres).
+
+```bash
+python3 ~/.claude/skills/evoprompting/tools/evo_lint.py mi-proyecto/          # todo el proyecto
+python3 ~/.claude/skills/evoprompting/tools/evo_lint.py --secciones SKILL.md  # + una EVO por sección ##
+```
+
+```
+SKILL.md:42: error: [FILTRO] falta el campo FUENTE
+prompts/agente.md:7: aviso: tag VIBE (v1): migrar a EVO al editar este bloque, sin borrar su historial
+```
+
+Sale con código 1 si hay errores (`--estricto` cuenta también los avisos), así que sirve en CI o en un hook de pre-commit. Una línea con `evo-lint: ignore` se salta.
+
 ## El formato del comentario
 
 Justo **debajo** de cada bloque, con 5 campos:
