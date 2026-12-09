@@ -148,7 +148,7 @@ Cada vez que Claude evalúa una tarea con Evoprompting, su respuesta abre con es
 **📊 Dificultad: 6/10 · Prompt: 7/10**
 
 - **Dificultad (DF)** — qué tan difícil es la tarea (¿hay documentación?, ¿qué probabilidad hay de resolverla con los recursos de la sesión?).
-- **Prompt** — qué tan bien planteada estaba tu petición (claridad, contexto, restricciones). Sube si dejas que Claude la evoprompteé antes de ejecutar. Si sale ≤ 6, Claude te dice en una línea cómo plantearla mejor para la siguiente iteración.
+- **Prompt** — qué tan bien planteada estaba tu petición (claridad, contexto, restricciones). Sube si dejas que Claude la evopromptee antes de ejecutar. Si sale ≤ 6, Claude te dice en una línea cómo plantearla mejor para la siguiente iteración.
 
 Si el trabajo termina en un pull request, la misma calificación se repite al final del título del PR y al inicio de su descripción.
 

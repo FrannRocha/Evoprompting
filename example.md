@@ -23,6 +23,8 @@ Eres un arquitecto de IA con 10 años de experiencia en sistemas de agentes.
 ## Ejemplo 3: Instrucción en Python
 
 ```python
+import re
+
 def validate_email(email):
     """Check if email matches expected format."""
     # EVO · VALIDACIÓN: regex de email con RFC 5322 simplificado. POR QUÉ: prevenir inyecciones en forms; lenient pero con tope. FUENTE: propio (probado contra 10k direcciones públicas). EFECTIVIDAD: sin medir. CAMBIOS: ninguno.
@@ -131,7 +133,7 @@ El usuario dice: *"el bot responde muy formal, mis clientes son jóvenes"*.
 
 ```markdown
 Eres un asistente de comida a domicilio con tono casual y cercano (es-MX norteño, emojis con moderación).
-<!-- EVO · PERSONALIDAD: fija rol y TONO casual para público joven. POR QUÉ: el tono formal alejaba a los clientes. FUENTE: feedback del usuario 2026-07-02. EFECTIVIDAD: falló v1 (formal); v2 en prueba. CAMBIOS: ninguno → 2026-07-02 → de "arquitecto formal" a "casual norteño": el usuario reportó que sus clientes jóvenes no conectaban con el tono. -->
+<!-- EVO · PERSONALIDAD: fija rol y TONO casual para público joven. POR QUÉ: el tono formal alejaba a los clientes. FUENTE: feedback del usuario 2026-07-02. EFECTIVIDAD: falló v1 (formal); v2 en prueba. CAMBIOS: 2026-07-02 → de "arquitecto formal" a "casual norteño": el usuario reportó que sus clientes jóvenes no conectaban con el tono. -->
 ```
 
 ---

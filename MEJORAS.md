@@ -36,9 +36,9 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 ## Documentación y ejemplos
 
-- [ ] **D1 · Typo en README:** "evoprompteé" → "evopromptee".
-- [ ] **D2 · `example.md` Ejemplo 3** usa `re.match` sin `import re`.
-- [ ] **D3 · `example.md` Ejemplo 10** escribe `CAMBIOS: ninguno → 2026-07-02 → …`, contradiciendo el formato (al primer cambio, `ninguno` se reemplaza por la línea fechada, como en el README).
+- [x] **D1 · Typo en README:** "evoprompteé" → "evopromptee".
+- [x] **D2 · `example.md` Ejemplo 3** usa `re.match` sin `import re`.
+- [x] **D3 · `example.md` Ejemplo 10** escribe `CAMBIOS: ninguno → 2026-07-02 → …`, contradiciendo el formato (al primer cambio, `ninguno` se reemplaza por la línea fechada, como en el README).
 
 ## Requieren decisión del autor
 
@@ -56,3 +56,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | R1, R2, R3 | Respaldo + escritura atómica de `settings.json`; JSON inválido explicado sin traceback; `jq` como alternativa a `python3`. Probado con Python, solo `jq` y sin ninguno. |
 | 2026-12-09 | R4, R5 | `--desinstalar` (barra, regla `--siempre`, evo-score; con respaldo) y `--help`; opciones desconocidas → código 2. |
 | 2026-12-09 | H1 | `tools/evo_lint.py`: campos, orden, etiqueta, fechas, VIBE, frontmatter, `--secciones`. Detecta los dos bugs originales del frontmatter y el error de `example.md` (D3). |
+| 2026-12-09 | D1, D2, D3 | Typo del README, `import re` en el Ejemplo 3 y `CAMBIOS` del Ejemplo 10. `evo_lint.py .` queda en 0 errores y 0 avisos. |
