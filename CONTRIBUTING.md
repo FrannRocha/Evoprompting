@@ -6,7 +6,7 @@
 
 Si encontraste un problema:
 1. Verifica que no esté reportado en **Issues**.
-2. Crea un nuevo issue con:
+2. Crea un nuevo issue con la plantilla **Reportar un bug**, que pide:
    - Descripción clara del problema.
    - Pasos para reproducir.
    - Comportamiento esperado vs. actual.
@@ -15,7 +15,7 @@ Si encontraste un problema:
 ## Cómo proponer mejoras
 
 ¿Tienes una idea para mejorar Evoprompting?
-1. Abre un issue con la etiqueta `enhancement` describiendo:
+1. Abre un issue con la plantilla **Proponer una mejora** (lleva la etiqueta `enhancement`) describiendo:
    - El problema que resuelve.
    - Cómo afecta a los usuarios.
    - Ejemplos de uso.
@@ -45,7 +45,7 @@ Si encontraste un problema:
 
 ## Preguntas
 
-Abre un issue con la etiqueta `question` o contáctame en LinkedIn.
+Abre un issue con la plantilla **Hacer una pregunta** (etiqueta `question`) o contáctame en LinkedIn.
 
 ---
 

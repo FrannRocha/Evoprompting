@@ -32,7 +32,13 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 - [x] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
 - [x] **U2 · README sin sección de desarrollo** (cómo correr pruebas y validador) ni instrucciones para subir la skill a claude.ai. La sección "Desarrollo" llegó con H3; para claude.ai se agregó `tools/empaquetar.py`, porque el ZIP debe tener la carpeta `evoprompting/` (minúsculas) en la raíz y el clon se llama `Evoprompting/`.
-- [ ] **U3 · Plantillas de issues/PR** (`.github/`) que reflejen lo que pide `CONTRIBUTING.md` (etiquetas `enhancement`, `question`).
+- [x] **U3 · Plantillas de issues/PR** (`.github/`) que reflejen lo que pide `CONTRIBUTING.md` (etiquetas `enhancement`, `question`).
+
+## Encontradas en la segunda pasada
+
+- [ ] **S1 · La skill ordena escribir `~/.claude/evo-score` en cualquier entorno.** En claude.ai o en otra herramienta no hay `~/.claude` ni barra: la instrucción gasta una llamada a herramientas o falla. Debe aplicar solo cuando hay sistema de archivos local (Claude Code).
+- [ ] **W1 · Windows no se prueba.** Claude Code en Windows corre la statusLine con Git Bash, pero la CI solo cubre Linux y macOS.
+- [ ] **V1 · Cerrar la versión 2.3.0.** Todo lo de esta ronda está en `[Unreleased]`; falta fecharlo y numerarlo.
 
 ## Documentación y ejemplos
 
@@ -63,3 +69,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | H4 | `hooks/pre-commit` + 7 pruebas; documentado en el README. La autovalidación del repo detectó el EVO roto a propósito de la prueba nueva (se marcó `ignore-file`). |
 | 2026-12-09 | U1 | Nota de más de 12 h en gris y sin color (`EVO_SCORE_MAX_AGE_MIN`, `find -mmin` portable); 5 pruebas nuevas. |
 | 2026-12-09 | U2 | `tools/empaquetar.py` + 2 pruebas + sección "En claude.ai" del README; `dist/` en `.gitignore`. Se registra A3 (límite de 200 caracteres). |
+| 2026-12-09 | U3 | Plantillas de bug, mejora, pregunta y PR; `CONTRIBUTING.md` las enlaza. Se agregan S1, W1 y V1 al seguimiento. |
