@@ -8,7 +8,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 - [x] **C1 · Frontmatter de `SKILL.md` es YAML inválido.** La descripción no lleva comillas y contiene `: ` (p. ej. "anotar es automático: cada bloque…"), lo que un parser YAML estricto rechaza (`mapping values are not allowed here`). Según el cargador, la skill no se registra o pierde la descripción con la que se activa.
 - [x] **C2 · Descripción de 1033 caracteres.** El estándar de Agent Skills limita `description` a 1024; claude.ai rechaza la subida y otros cargadores la truncan.
-- [ ] **C3 · `install.sh` no entrecomilla la ruta en el `command` de la statusLine.** Con un `$HOME` con espacios (común en Windows: `C:\Users\Juan Pérez`) la barra no corre.
+- [x] **C3 · `install.sh` no entrecomilla la ruta en el `command` de la statusLine.** Con un `$HOME` con espacios (común en Windows: `C:\Users\Juan Pérez`) la barra no corre.
 - [ ] **C4 · `statusline.sh` no valida el rango 1–10.** `DF=15` se pinta como `15/10`.
 - [ ] **C5 · `statusline.sh` con rutas de Windows.** El JSON trae `C:\\Users\\…`; `basename` no corta por `\` y la barra muestra la ruta completa.
 - [ ] **C6 · Fin de línea CRLF.** Sin `.gitattributes`, un clon en Windows con `core.autocrlf=true` convierte los `.sh` a CRLF y bash falla (`$'\r': command not found`).
@@ -47,5 +47,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 ## Registro
 
-| Fecha | Ítem | Commit |
+| Fecha | Ítem | Resumen |
 |---|---|---|
+| 2026-12-09 | C1, C2 | Frontmatter de `SKILL.md` entre comillas y con 947 caracteres. |
+| 2026-12-09 | C3 | Ruta de la statusLine entre comillas; instalaciones viejas se actualizan. Probado con `$HOME` = `…/Juan Pérez` en 6 escenarios. |

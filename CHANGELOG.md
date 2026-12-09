@@ -6,6 +6,7 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ### Fixed
 - **Frontmatter de `SKILL.md` válido**: la descripción iba sin comillas y contenía `: `, que un parser YAML estricto rechaza (`mapping values are not allowed here`); además medía 1033 caracteres, por encima del límite de 1024 del estándar de Agent Skills (claude.ai rechaza la subida). Ahora va entre comillas y mide 947, con el mismo contenido.
+- **`install.sh` con rutas con espacios**: el `command` de la statusLine ahora lleva la ruta entre comillas (`bash "…/statusline.sh"`); antes, un `$HOME` con espacios (p. ej. `C:\Users\Juan Pérez`) dejaba la barra sin funcionar. Las instalaciones previas con la ruta sin comillas se actualizan solas al volver a correr `install.sh`.
 
 ## [2.2.1] — 2026-07-02
 
