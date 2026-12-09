@@ -267,6 +267,20 @@ class Cli(unittest.TestCase):
             self.assertIn("mal.md:1: error", out)
             self.assertEqual(self.run_cli(os.path.join(tmp, "no-existe"))[0], 2)
 
+    def test_salta_carpetas_generadas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for folder in ("node_modules", ".tox", ".mypy_cache", ".next"):
+                os.makedirs(os.path.join(tmp, folder))
+                with open(os.path.join(tmp, folder, "x.md"), "w", encoding="utf-8") as f:
+                    f.write(OK.replace("FUENTE: propio. ", ""))
+            os.makedirs(os.path.join(tmp, ".claude"))
+            with open(os.path.join(tmp, ".claude", "CLAUDE.md"), "w", encoding="utf-8") as f:
+                f.write(OK.replace("FUENTE: propio. ", ""))
+            code, out, _ = self.run_cli(tmp)
+            self.assertEqual(code, 1)
+            self.assertEqual(out.count(": error:"), 1, out)  # solo .claude/CLAUDE.md, que sí es tuyo
+            self.assertIn("CLAUDE.md:1: error", out)
+
     def test_arreglar_muestra_diff_y_solo_escribe_con_escribir(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "p.md")

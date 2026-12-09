@@ -55,7 +55,11 @@ TEXT_EXTENSIONS = {
     ".java", ".c", ".h", ".cpp", ".hpp", ".go", ".rs", ".sql",
 }
 TEXT_NAMES = {"Dockerfile", "Makefile", "CLAUDE.md", ".cursorrules"}
-SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build"}
+# Carpetas generadas o de dependencias: no son tuyas y pueden tener miles de archivos.
+SKIP_DIRS = {
+    ".git", ".hg", ".svn", "node_modules", "venv", ".venv", "__pycache__", "dist", "build",
+    ".tox", ".nox", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".next", ".nuxt", ".cache",
+}
 LINE_PREFIXES = ("#", "//", "--")
 # Un comentario EVO va al inicio de la línea (archivo compañero .evo.md) o justo después de la
 # apertura de un comentario. Así no cuentan las menciones en prosa ni en `código en línea`.

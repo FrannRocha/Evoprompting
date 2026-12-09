@@ -38,6 +38,8 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 
 - [x] **H8 · El hook mostraba la carpeta temporal en Windows.** Recortaba `"$tmp/"` del texto, pero Python ve esa carpeta como `C:\…\Temp\…` y no coincidía (falló la CI de Windows).
 
+- [x] **H9 · El validador recorre carpetas generadas** (`.tox`, `.mypy_cache`, `.next`…): miles de archivos ajenos que vuelven lento `evo_lint.py .` y la Action.
+
 ## Experiencia de uso
 
 - [x] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
@@ -97,3 +99,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | H7 | `evo_lint.py --formato github`, `action.yml` (composite; entradas por variables de entorno, sin interpolarlas en el script), `.pre-commit-hooks.yaml` (probado con `pre-commit try-repo`) y la CI del repo usando su propia Action. |
 | 2026-12-09 | U5 | `statusline.sh` decodifica `\"` y `\\` del JSON y cae a `cwd`; 5 pruebas (3 fallaban con la versión anterior). |
 | 2026-12-09 | V2 | CHANGELOG cerrado como `[2.4.0] — 2026-12-09` con Rationale y conteo de pruebas; resumen plegable en inglés en el README. |
+| 2026-12-09 | H9 | `SKIP_DIRS` con las carpetas de caché y build más comunes; prueba que confirma que `.claude/` sí se revisa. |

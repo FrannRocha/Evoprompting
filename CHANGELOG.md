@@ -4,6 +4,9 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ## [Unreleased]
 
+### Changed
+- **`evo_lint.py` salta más carpetas generadas** al revisar una carpeta: `.tox`, `.nox`, `.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `.next`, `.nuxt`, `.cache`, `.hg` y `.svn`, además de `.git`, `node_modules`, `venv`, `dist` y `build`. Las demás carpetas ocultas (`.claude`, `.github`) se siguen revisando.
+
 ## [2.4.0] — 2026-12-09
 
 ### Fixed
