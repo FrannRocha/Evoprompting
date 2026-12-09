@@ -31,7 +31,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 ## Experiencia de uso
 
 - [x] **U1 · Calificación vieja en la barra.** `~/.claude/evo-score` es global: al abrir otro proyecto la barra muestra la nota de una tarea anterior como si fuera actual. Atenuarla cuando el archivo es viejo.
-- [ ] **U2 · README sin sección de desarrollo** (cómo correr pruebas y validador) ni instrucciones para subir la skill a claude.ai.
+- [x] **U2 · README sin sección de desarrollo** (cómo correr pruebas y validador) ni instrucciones para subir la skill a claude.ai. La sección "Desarrollo" llegó con H3; para claude.ai se agregó `tools/empaquetar.py`, porque el ZIP debe tener la carpeta `evoprompting/` (minúsculas) en la raíz y el clon se llama `Evoprompting/`.
 - [ ] **U3 · Plantillas de issues/PR** (`.github/`) que reflejen lo que pide `CONTRIBUTING.md` (etiquetas `enhancement`, `question`).
 
 ## Documentación y ejemplos
@@ -43,6 +43,7 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 ## Requieren decisión del autor
 
 - [~] **A1 · "Promt" vs "Prompt".** La barra dice `Promt` y el chat dice `Prompt`. Parece typo (el proyecto ya corrigió "Evopromting"), pero se usa de forma deliberada en README, CHANGELOG e instalador; no se cambia sin confirmación.
+- [~] **A3 · `description` de 947 caracteres vs. 200 en claude.ai.** La especificación de Agent Skills y la documentación para desarrolladores de Claude permiten 1024, pero el artículo de ayuda de claude.ai ("How to create custom skills") dice 200 máximo. No se sabe cuál aplica la subida; acortarla a 200 perdería detalle con el que Claude decide cuándo activar la skill. `tools/empaquetar.py` avisa; decidir si se acorta.
 - [~] **A2 · `CONTRIBUTING.md` dice "contáctame en LinkedIn"** sin enlace. Falta la URL real.
 
 ## Registro
@@ -61,3 +62,4 @@ Estados: `[x]` hecha · `[ ]` pendiente · `[~]` requiere decisión del autor (n
 | 2026-12-09 | H3 | CI: pruebas en ubuntu + macOS, validador estricto, `--secciones` y shellcheck; insignia y sección "Desarrollo" en el README. |
 | 2026-12-09 | H4 | `hooks/pre-commit` + 7 pruebas; documentado en el README. La autovalidación del repo detectó el EVO roto a propósito de la prueba nueva (se marcó `ignore-file`). |
 | 2026-12-09 | U1 | Nota de más de 12 h en gris y sin color (`EVO_SCORE_MAX_AGE_MIN`, `find -mmin` portable); 5 pruebas nuevas. |
+| 2026-12-09 | U2 | `tools/empaquetar.py` + 2 pruebas + sección "En claude.ai" del README; `dist/` en `.gitignore`. Se registra A3 (límite de 200 caracteres). |

@@ -49,6 +49,18 @@ Quita la barra de tu `settings.json` (solo si es la de Evoprompting), la regla `
 
 Clona el repo a `~/.claude/skills/evoprompting` (primer comando de arriba) y no corras `install.sh`. Invócala con `/evoprompting`.
 
+### En claude.ai o la app de escritorio
+
+claude.ai pide un ZIP cuya carpeta raíz se llame igual que el `name` de la skill (`evoprompting`, en minúsculas) — comprimir el clon `Evoprompting/` tal cual no sirve. El repo trae un empaquetador que lo arma bien:
+
+```bash
+python3 tools/empaquetar.py     # → dist/evoprompting.zip (SKILL.md, LICENSE y el validador)
+```
+
+Luego, en claude.ai: **Customize → Skills → Add → Upload skill**, elige el ZIP y activa la skill en esa misma página. Necesitas tener activada la ejecución de código. (La barra DF/Promt es solo de Claude Code; en claude.ai la calificación aparece en el chat.)
+
+> La ayuda de claude.ai menciona un máximo de 200 caracteres para `description`, mientras que la especificación de Agent Skills y la documentación para desarrolladores permiten 1024. La de esta skill mide 947: si la subida la rechaza por eso, avísanos en un issue.
+
 ### En otra herramienta
 
 Si no usas Claude Code, copia el contenido de `SKILL.md` a tu system prompt o archivo de reglas (CLAUDE.md, .cursorrules, etc.). El formato de comentarios funciona en cualquier lugar donde escribas prompts.
